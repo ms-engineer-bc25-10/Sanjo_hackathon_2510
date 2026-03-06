@@ -1,0 +1,19 @@
+# 本番・ビルド用（開発時は .env を参照）
+.env
+.env.local
+.env.*.local
+*.log
+node_modules
+__pycache__
+*.pyc
+.venv
+venv
+.git
+.gitignore
+.dockerignore
+Dockerfile*
+docker-compose*.yml
+*.md
+.idea
+.vscode
+*.DS_Store

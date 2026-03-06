@@ -1,0 +1,17 @@
+# FastAPI + Vertex AI / GCS / ffmpeg
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+
+# Supabase
+supabase>=2.10.0
+
+# Google Cloud (Vertex AI, GCS)
+google-cloud-aiplatform>=1.70.0
+google-cloud-storage>=2.18.0
+
+# 動画・メディア（GCSパスや subprocess で ffmpeg 呼び出し時に利用）
+# ffmpeg は OS にインストール（Docker では Dockerfile で導入）
+
+# 開発用（任意）
+pydantic-settings>=2.6.0
