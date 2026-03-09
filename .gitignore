@@ -44,3 +44,6 @@ temp/
 
 # Docker ローカル上書き
 docker-compose.override.yml
+
+# その他
+CLAUDE.md
