@@ -81,6 +81,22 @@ docker compose up --build -d
 - **ffmpeg**: バックエンドコンテナ内にインストール済みです。Gemini が生成した Python スクリプト（ffmpeg コマンド）をバックエンドで実行する想定です。
 - **DB**: Supabase のプロジェクトを作成し、接続情報を `.env` に設定してください。マイグレーション・テーブル設計は Supabase のダッシュボードで行えます。
 
+### Lint / Format
+
+`node_modules` はコンテナ内で管理しているため、**ローカルで `npm install` は不要**です。
+`package.json` を変更した場合は `docker compose up --build` で再ビルドしてください。
+
+```bash
+# コードフォーマット（Prettier）
+docker compose exec frontend npm run format
+
+# Lint チェック＋自動修正（ESLint）
+docker compose exec frontend npm run lint:fix
+
+# フォーマットの差分確認のみ（CI 等）
+docker compose exec frontend npm run format:check
+```
+
 ---
 
 ## デモ時の前提（11.2 より）
