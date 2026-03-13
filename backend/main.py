@@ -2,6 +2,7 @@
 三条ものづくりノート - バックエンド API
 FastAPI + Vertex AI (Gemini) + Supabase + GCS + ffmpeg
 """
+
 import os
 from typing import Any, Dict
 
@@ -64,12 +65,7 @@ def supabase_health() -> Dict[str, Any]:
     client = get_supabase_client()
 
     try:
-        result = (
-            client.table("healthcheck")
-            .select("*")
-            .limit(1)
-            .execute()
-        )
+        result = client.table("healthcheck").select("*").limit(1).execute()
         rows = getattr(result, "data", []) or []
         return {
             "status": "ok",
