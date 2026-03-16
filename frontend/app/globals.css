@@ -1,15 +1,111 @@
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #FFF8F2;
+  --foreground: #2D2A26;
+  --card: #FFFFFF;
+  --card-foreground: #2D2A26;
+  --popover: #FFFFFF;
+  --popover-foreground: #2D2A26;
+  --primary: #E86835;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFF0E6;
+  --secondary-foreground: #2D2A26;
+  --muted: #F5EDE6;
+  --muted-foreground: #8C7E73;
+  --accent: #3B9B74;
+  --accent-foreground: #FFFFFF;
+  --destructive: #DC3545;
+  --destructive-foreground: #FFFFFF;
+  --border: #EDE4DB;
+  --input: #EDE4DB;
+  --ring: #E86835;
+  --chart-1: #E86835;
+  --chart-2: #3B9B74;
+  --chart-3: #4A90D9;
+  --chart-4: #F5B041;
+  --chart-5: #8E6BBF;
+  --radius: 0.875rem;
+  --sidebar: #872732;
+  --sidebar-foreground: #F5EDEE;
+  --sidebar-primary: #FFFFFF;
+  --sidebar-primary-foreground: #872732;
+  --sidebar-accent: #B64552;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #9E3A44;
+  --sidebar-ring: #F4A261;
+  --tag: #3B9B74;
+  --tag-foreground: #FFFFFF;
+  --tag-light: #E6F5EE;
+  --tag-light-foreground: #1A6B42;
+  --skill-hammer: #E86835;
+  --skill-fire: #E84B35;
+  --skill-cut: #4A90D9;
+  --skill-polish: #8E6BBF;
+  --skill-build: #3B9B74;
+  --skill-paint: #F5B041;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+@theme inline {
+  --font-sans: var(--font-noto-sans-jp), 'Geist', sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-tag: var(--tag);
+  --color-tag-foreground: var(--tag-foreground);
+  --color-tag-light: var(--tag-light);
+  --color-tag-light-foreground: var(--tag-light-foreground);
+  --color-skill-hammer: var(--skill-hammer);
+  --color-skill-fire: var(--skill-fire);
+  --color-skill-cut: var(--skill-cut);
+  --color-skill-polish: var(--skill-polish);
+  --color-skill-build: var(--skill-build);
+  --color-skill-paint: var(--skill-paint);
 }
 
-body {
-  font-family: sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
 }
