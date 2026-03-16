@@ -3,25 +3,12 @@
 FastAPI + Vertex AI (Gemini) + Supabase + GCS + ffmpeg
 """
 
-import os
 from typing import Any, Dict
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from supabase import Client, create_client
 
-
-def get_supabase_client() -> Client:
-    """
-    環境変数から Supabase クライアントを生成する。
-    .env (.env.example) に設定した SUPABASE_URL / SUPABASE_SERVICE_KEY を利用。
-    """
-    url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_SERVICE_KEY")
-    if not url or not key:
-        raise RuntimeError("SUPABASE_URL / SUPABASE_SERVICE_KEY が設定されていません")
-    return create_client(url, key)
-
+from app.routers import health
 
 app = FastAPI(
     title="三条ものづくりノート API",
@@ -37,42 +24,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(health.router)
+
 
 @app.get("/")
 def root() -> Dict[str, Any]:
     return {"message": "三条ものづくりノート API", "status": "ok"}
-
-
-@app.get("/health")
-def health() -> Dict[str, str]:
-    return {"status": "healthy"}
-
-
-@app.get("/supabase/health")
-def supabase_health() -> Dict[str, Any]:
-    """
-    Supabase との疎通確認用エンドポイント。
-
-    前提:
-      - Supabase 側に `healthcheck` テーブルが存在すること
-        例:
-          create table if not exists healthcheck (
-            id bigserial primary key,
-            created_at timestamptz default now()
-          );
-          insert into healthcheck default values;
-    """
-    client = get_supabase_client()
-
-    try:
-        result = client.table("healthcheck").select("*").limit(1).execute()
-        rows = getattr(result, "data", []) or []
-        return {
-            "status": "ok",
-            "row_count": len(rows),
-        }
-    except Exception as e:  # noqa: BLE001
-        return {
-            "status": "error",
-            "error": str(e),
-        }
