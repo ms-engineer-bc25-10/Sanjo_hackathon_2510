@@ -45,5 +45,9 @@ temp/
 # Docker ローカル上書き
 docker-compose.override.yml
 
+# gcloud CLI（インストールファイル）
+google-cloud-sdk/
+google-cloud-cli*.tar.gz
+
 # その他
 CLAUDE.md
