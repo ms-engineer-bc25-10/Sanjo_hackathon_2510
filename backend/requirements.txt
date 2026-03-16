@@ -20,3 +20,7 @@ asyncpg>=0.30.0
 
 # 開発用（任意）
 pydantic-settings>=2.6.0
+
+# リンター・フォーマッター
+black==24.3.0
+ruff==0.3.0
