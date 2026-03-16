@@ -15,6 +15,7 @@ services:
       - VERTEX_AI_LOCATION=${VERTEX_AI_LOCATION}
       - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS:-}
       - GCS_BUCKET=${GCS_BUCKET}
+      - DATABASE_URL=${DATABASE_URL}
     env_file:
       - .env
     restart: unless-stopped
