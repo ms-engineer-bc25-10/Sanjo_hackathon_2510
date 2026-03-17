@@ -15,8 +15,14 @@ google-cloud-storage>=2.18.0
 
 # DB ORM / マイグレーション
 sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+python-dotenv>=1.0.0
 alembic>=1.13.0
 asyncpg>=0.30.0
 
 # 開発用（任意）
 pydantic-settings>=2.6.0
+
+# リンター・フォーマッター
+black==24.3.0
+ruff==0.3.0
