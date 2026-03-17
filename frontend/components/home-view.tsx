@@ -2,23 +2,28 @@
 
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import type { Experience } from "@/lib/types";
+import type { RecordSummary } from "@/lib/types";
 import { ExperienceCard, NewExperienceCard } from "./experience-card";
 
 interface HomeViewProps {
-  experiences: Experience[];
-  onSelectExperience: (id: string) => void;
+  experiences: RecordSummary[];
+  onSelectExperience: (recordId: string) => void;
   onNewExperience: () => void;
 }
 
 const yearOptions = [2025, 2024, 2023];
 
+/** activity_date（YYYY-MM-DD）から年を取得 */
+function getYearFromActivityDate(activityDate: string): number {
+  return parseInt(activityDate.slice(0, 4), 10);
+}
+
 export function HomeView({ experiences, onSelectExperience, onNewExperience }: HomeViewProps) {
   const [selectedYear, setSelectedYear] = useState<number>(2025);
 
-  const filteredExperiences = experiences
-    .filter((exp) => exp.year === selectedYear)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const filteredRecords = experiences
+    .filter((record) => getYearFromActivityDate(record.activity_date) === selectedYear)
+    .sort((a, b) => new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime());
 
   return (
     <div className="p-6 lg:p-8">
@@ -34,7 +39,7 @@ export function HomeView({ experiences, onSelectExperience, onNewExperience }: H
             <BookOpen className="h-4 w-4 text-primary" />
             <span>
               {"体験数："}
-              <span className="font-bold text-foreground">{filteredExperiences.length}</span>
+              <span className="font-bold text-foreground">{filteredRecords.length}</span>
             </span>
           </div>
           {yearOptions.map((year) => (
@@ -54,10 +59,10 @@ export function HomeView({ experiences, onSelectExperience, onNewExperience }: H
       </div>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
         {selectedYear === 2025 && <NewExperienceCard onClick={onNewExperience} />}
-        {filteredExperiences.map((exp, index) => (
+        {filteredRecords.map((record, index) => (
           <ExperienceCard
-            key={exp.id}
-            experience={exp}
+            key={record.record_id}
+            record={record}
             onClick={onSelectExperience}
             priority={index === 0}
           />

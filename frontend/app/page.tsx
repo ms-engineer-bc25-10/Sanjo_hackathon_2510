@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { AppHeader } from "@/components/app-header";
 import { HomeView } from "@/components/home-view";
-import { ExperienceDetail } from "@/components/experience-detail";
+import { RecordDetailView } from "@/components/record-detail-view";
 import { RecordView } from "@/components/record-view";
 import { SummaryView, summaryVideos } from "@/components/summary-view";
 import { StoryVideoDetail } from "@/components/story-video-detail";
 import { CreateStoryVideo } from "@/components/create-story-video";
 import { HomeTabs } from "@/components/home-tabs";
-import { sampleExperiences } from "@/lib/sample-data";
+import { SAMPLE_RECORDS, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
 
 type Page = "home" | "record";
 type HomeTab = "experiences" | "summary";
@@ -21,8 +21,8 @@ export default function MonozukuriApp() {
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
 
-  const selectedExperience = selectedExperienceId
-    ? sampleExperiences.find((exp) => exp.id === selectedExperienceId)
+  const selectedRecord = selectedExperienceId
+    ? SAMPLE_RECORDS.find((r) => r.record_id === selectedExperienceId)
     : null;
 
   const selectedVideo = selectedVideoId
@@ -80,13 +80,24 @@ export default function MonozukuriApp() {
     }
 
     // 体験詳細が選ばれている場合
-    if (selectedExperience) {
+    if (selectedRecord) {
+      const recordDetail =
+        selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
+          ? SAMPLE_RECORD_DETAIL
+          : {
+              record_id: selectedRecord.record_id,
+              activity_name: selectedRecord.activity_name,
+              reflection: null as string | null,
+              skills: [] as string[],
+              tags: [] as string[],
+            };
       return (
-        <ExperienceDetail
-          experience={selectedExperience}
+        <RecordDetailView
+          record={recordDetail}
+          activityDate={selectedRecord.activity_date}
           onBack={handleBack}
-          onEdit={(id) => {
-            console.log("Edit:", id);
+          onEdit={(recordId) => {
+            console.log("Edit:", recordId);
           }}
         />
       );
@@ -99,7 +110,7 @@ export default function MonozukuriApp() {
             <HomeTabs activeTab={activeTab} onTabChange={setActiveTab} />
             {activeTab === "experiences" ? (
               <HomeView
-                experiences={sampleExperiences}
+                experiences={SAMPLE_RECORDS}
                 onSelectExperience={handleSelectExperience}
                 onNewExperience={handleNewExperience}
               />

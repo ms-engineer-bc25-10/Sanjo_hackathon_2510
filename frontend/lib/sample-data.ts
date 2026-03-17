@@ -51,6 +51,20 @@ export const SAMPLE_RECORDS: RecordSummary[] = [
   },
 ];
 
+// --- 動画サマリー用（story-video-detail で使用、RecordSummary には skills/tags がないため別定義）---
+export const SAMPLE_EXPERIENCES_FOR_VIDEO: {
+  activityLocation?: string;
+  skills: string[];
+  tags: string[];
+}[] = [
+  {
+    activityLocation: "学校",
+    skills: ["たたく・こねる", "熱する・冷やす"],
+    tags: ["#工夫した", "#こだわり派"],
+  },
+  { activityLocation: "地域", skills: ["切る", "削る・みがく"], tags: ["#匠の技", "#丁寧"] },
+];
+
 // --- 記録詳細（GET /records/{record_id} レスポンス相当）---
 export const SAMPLE_RECORD_DETAIL: RecordDetail = {
   record_id: "22222222-2222-2222-2222-222222222222",

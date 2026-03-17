@@ -12,7 +12,7 @@ import {
   MapPin,
   Home,
 } from "lucide-react";
-import { sampleExperiences } from "@/lib/sample-data";
+import { SAMPLE_RECORDS, SAMPLE_EXPERIENCES_FOR_VIDEO } from "@/lib/sample-data";
 import type { SummaryVideo } from "./summary-view";
 
 interface StoryVideoDetailProps {
@@ -21,12 +21,12 @@ interface StoryVideoDetailProps {
 }
 
 export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
-  const totalExperiences = sampleExperiences.length;
+  const totalExperiences = SAMPLE_RECORDS.length;
 
   // 場所ごとの体験数（activityLocationがある場合）
-  const locationCounts = sampleExperiences.reduce(
+  const locationCounts = SAMPLE_EXPERIENCES_FOR_VIDEO.reduce(
     (acc, exp) => {
-      const loc = (exp as any).activityLocation;
+      const loc = exp.activityLocation;
       if (loc) acc[loc] = (acc[loc] || 0) + 1;
       return acc;
     },
@@ -40,30 +40,26 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
   ];
 
   const topSkills = Object.entries(
-    sampleExperiences
-      .flatMap((e) => e.skills)
-      .reduce(
-        (acc, skill) => {
-          acc[skill] = (acc[skill] || 0) + 1;
-          return acc;
-        },
-        {} as Record<string, number>
-      )
+    SAMPLE_EXPERIENCES_FOR_VIDEO.flatMap((e) => e.skills).reduce(
+      (acc, skill) => {
+        acc[skill] = (acc[skill] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>
+    )
   )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([skill]) => skill);
 
   const topTags = Object.entries(
-    sampleExperiences
-      .flatMap((e) => e.tags)
-      .reduce(
-        (acc, tag) => {
-          acc[tag] = (acc[tag] || 0) + 1;
-          return acc;
-        },
-        {} as Record<string, number>
-      )
+    SAMPLE_EXPERIENCES_FOR_VIDEO.flatMap((e) => e.tags).reduce(
+      (acc, tag) => {
+        acc[tag] = (acc[tag] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>
+    )
   )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
