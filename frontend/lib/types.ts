@@ -86,7 +86,7 @@ export type AdviceResponse = {
 
 // --- メディア ---
 export type Media = {
-  media_type: string;
+  media_type: MediaType;
   gcs_path: string;
   thumbnail_url?: string | null;
 };
