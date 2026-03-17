@@ -99,7 +99,7 @@ GCP_KEY_PATH=C:/Users/<あなたのユーザー名>/.gcp/sanjo-service-account.j
 | `SUPABASE_SERVICE_KEY`           | Supabase service role key              |
 | `VERTEX_AI_PROJECT`              | VertexAI API Key の "project_id"       |
 | `VERTEX_AI_LOCATION`             | `asia-northeast1`                      |
-| `GCS_BUCKET`                     | バケット名                             |
+| `GCS_BUCKET`                     | bucket_name                            |
 | `GOOGLE_APPLICATION_CREDENTIALS` | `/run/secrets/gcp-sa.json`（変更不要） |
 
 ---
@@ -123,7 +123,7 @@ curl http://localhost:8000/gcs/health
 以下のようなレスポンスが返れば成功です:
 
 ```json
-{ "status": "ok", "bucket": "〇〇", "object_count_sample": 1 }
+{ "status": "ok", "bucket": "bucket_name", "object_count_sample": 1 }
 ```
 
 ---
