@@ -8,6 +8,7 @@ from typing import Any, Dict
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from google.cloud import storage
 from supabase import Client, create_client
 
 
@@ -76,3 +77,15 @@ def supabase_health() -> Dict[str, Any]:
             "status": "error",
             "error": str(e),
         }
+
+
+@app.get("/gcs/health")
+def gcs_health() -> Dict[str, Any]:
+    """GCS との疎通確認用エンドポイント。"""
+    bucket_name = os.getenv("GCS_BUCKET")
+    try:
+        client = storage.Client()
+        blobs = list(client.list_blobs(bucket_name, max_results=1))
+        return {"status": "ok", "bucket": bucket_name, "object_count_sample": len(blobs)}
+    except Exception as e:  # noqa: BLE001
+        return {"status": "error", "error": str(e)}
