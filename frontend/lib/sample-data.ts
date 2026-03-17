@@ -1,6 +1,7 @@
 // =====================
 // sample-data.ts
 // frontend/lib/sample-data.ts
+// schemas.py v2 に合わせて更新
 // =====================
 
 import type { User, Skill, Tag, RecordSummary, RecordDetail } from "./types";
@@ -43,15 +44,17 @@ export const SAMPLE_RECORDS: RecordSummary[] = [
     record_id: "22222222-2222-2222-2222-222222222222",
     activity_name: "和釘づくり",
     activity_date: "2025-06-10",
+    after_image_url: null,
   },
   {
     record_id: "33333333-3333-3333-3333-333333333333",
     activity_name: "包丁づくり",
     activity_date: "2025-07-15",
+    after_image_url: null,
   },
 ];
 
-// --- 動画サマリー用（story-video-detail で使用、RecordSummary には skills/tags がないため別定義）---
+// --- 動画サマリー用（story-video-detail で使用）---
 export const SAMPLE_EXPERIENCES_FOR_VIDEO: {
   activityLocation?: string;
   skills: string[];
@@ -62,15 +65,23 @@ export const SAMPLE_EXPERIENCES_FOR_VIDEO: {
     skills: ["たたく・こねる", "熱する・冷やす"],
     tags: ["#工夫した", "#こだわり派"],
   },
-  { activityLocation: "地域", skills: ["切る", "削る・みがく"], tags: ["#匠の技", "#丁寧"] },
+  {
+    activityLocation: "地域",
+    skills: ["切る", "削る・みがく"],
+    tags: ["#匠の技", "#丁寧"],
+  },
 ];
 
 // --- 記録詳細（GET /records/{record_id} レスポンス相当）---
 export const SAMPLE_RECORD_DETAIL: RecordDetail = {
   record_id: "22222222-2222-2222-2222-222222222222",
   activity_name: "和釘づくり",
+  activity_date: "2025-06-10",
+  location: "school",
   reflection:
     "釘の先をきれいにとがらせるために、何度もたたく角度を調整した。形になったときはうれしかった。家の柱に飾りたいな。",
   skills: ["たたく・こねる", "熱する・冷やす"],
   tags: ["#工夫した", "#こだわり派"],
+  short_video_url: null,
+  short_video_status: null,
 };
