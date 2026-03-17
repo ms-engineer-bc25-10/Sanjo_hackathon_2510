@@ -1,14 +1,15 @@
 // =====================
 // types.ts
 // frontend/lib/types.ts
+// schemas.py v2 に合わせて更新
 // =====================
 
 // --- ユーザー ---
 export type User = {
   user_id: string;
   display_name: string;
-  school_grade: number;
-  class_name: string;
+  school_grade: number | null;
+  class_name: string | null;
 };
 
 // --- 場所 ---
@@ -41,23 +42,27 @@ export type Tag = {
 export type RecordSummary = {
   record_id: string;
   activity_name: string;
-  activity_date: string; // "YYYY-MM-DD"
+  activity_date: string;
+  after_image_url?: string | null;
 };
 
 // --- 記録詳細（GET /records/{record_id} レスポンス）---
 export type RecordDetail = {
   record_id: string;
   activity_name: string;
+  activity_date: string;
+  location: Location;
   reflection: string | null;
-  skills: string[]; // skill_name の配列
-  tags: string[]; // tag_name の配列
+  skills: string[];
+  tags: string[];
+  short_video_url?: string | null;
+  short_video_status?: VideoStatus | null;
 };
 
 // --- 記録作成リクエスト（POST /records）---
 export type CreateRecordRequest = {
   user_id: string;
-  fiscal_year: number;
-  activity_date: string; // "YYYY-MM-DD"
+  activity_date: string;
   location: Location;
   activity_name: string;
   reflection?: string;
@@ -81,18 +86,31 @@ export type AdviceResponse = {
 
 // --- メディア ---
 export type Media = {
-  media_type: MediaType;
+  media_type: string;
   gcs_path: string;
+  thumbnail_url?: string | null;
 };
 
 // --- ショート動画 ---
 export type ShortVideo = {
   status: VideoStatus;
-  video_url?: string;
+  video_url?: string | null;
+};
+
+// --- 場所別カウント ---
+export type LocationCount = {
+  school: number;
+  local: number;
+  home: number;
+  total: number;
 };
 
 // --- ものがたり動画 ---
 export type LongVideo = {
   status: VideoStatus;
-  video_url?: string;
+  video_url?: string | null;
+  fiscal_year?: number | null;
+  location_counts?: LocationCount | null;
+  top_skills?: string[] | null;
+  top_tags?: string[] | null;
 };
