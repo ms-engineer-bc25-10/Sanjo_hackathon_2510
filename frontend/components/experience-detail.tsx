@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import Image from "next/image"
+import Image from "next/image";
 import {
   ArrowLeft,
   Sparkles,
@@ -14,14 +14,14 @@ import {
   Target,
   Play,
   Pencil,
-} from "lucide-react"
-import type { Experience } from "@/lib/types"
-import { skillItems } from "@/lib/types"
+} from "lucide-react";
+import type { Experience } from "@/lib/types";
+import { skillItems } from "@/lib/types";
 
 interface ExperienceDetailProps {
-  experience: Experience
-  onBack: () => void
-  onEdit: (id: string) => void
+  experience: Experience;
+  onBack: () => void;
+  onEdit: (id: string) => void;
 }
 
 const skillIcons: Record<string, React.ElementType> = {
@@ -31,7 +31,7 @@ const skillIcons: Record<string, React.ElementType> = {
   Sparkles,
   Puzzle,
   Paintbrush,
-}
+};
 
 export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetailProps) {
   return (
@@ -97,8 +97,8 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
             </div>
             <div className="flex flex-wrap gap-2">
               {experience.skills.map((skillLabel) => {
-                const skillDef = skillItems.find((s) => s.label === skillLabel)
-                const Icon = skillDef ? skillIcons[skillDef.icon] : Sparkles
+                const skillDef = skillItems.find((s) => s.label === skillLabel);
+                const Icon = skillDef ? skillIcons[skillDef.icon] : Sparkles;
                 return (
                   <span
                     key={skillLabel}
@@ -106,16 +106,16 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
                     style={
                       skillDef
                         ? {
-                          backgroundColor: `color-mix(in srgb, var(--${skillDef.color}) 12%, transparent)`,
-                          color: `var(--${skillDef.color})`,
-                        }
+                            backgroundColor: `color-mix(in srgb, var(--${skillDef.color}) 12%, transparent)`,
+                            color: `var(--${skillDef.color})`,
+                          }
                         : undefined
                     }
                   >
                     <Icon className="h-3.5 w-3.5" />
                     {skillLabel}
                   </span>
-                )
+                );
               })}
             </div>
           </div>
@@ -153,5 +153,5 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,42 +1,98 @@
-export interface Experience {
-  id: string
-  date: string
-  title: string
-  image: string
-  skills: string[]
-  tags: string[]
-  kodawari: string
-  nextChallenge: string
-  aiComment: string
-  year: number
-  semester: "first" | "second"
-}
+// =====================
+// types.ts
+// frontend/lib/types.ts
+// =====================
 
-export interface SkillItem {
-  id: string
-  label: string
-  icon: string
-  color: string
-}
+// --- ユーザー ---
+export type User = {
+  user_id: string;
+  display_name: string;
+  school_grade: number;
+  class_name: string;
+};
 
-export const skillItems: SkillItem[] = [
-  { id: "hammer", label: "たたく・こねる", icon: "Hammer", color: "skill-hammer" },
-  { id: "fire", label: "熱する", icon: "Flame", color: "skill-fire" },
-  { id: "cut", label: "切る", icon: "Scissors", color: "skill-cut" },
-  { id: "polish", label: "削る・みがく", icon: "Sparkles", color: "skill-polish" },
-  { id: "build", label: "つなげる・組みたて", icon: "Puzzle", color: "skill-build" },
-  { id: "paint", label: "描く・塗る", icon: "Paintbrush", color: "skill-paint" },
-]
+// --- 場所 ---
+export type Location = "school" | "local" | "home";
 
-export const tagOptions: string[] = [
-  "#匠の技",
-  "#工夫した",
-  "#失敗から学んだ",
-  "#新発見",
-  "#一緒にやった",
-  "#最後までやりぬいた",
-  "#こだわり派",
-  "#丁寧",
-  "#自信作",
-  "#お気に入り"
-]
+// --- BGM ---
+export type BgmType = "none" | "bgm1" | "bgm2" | "bgm3" | "bgm4";
+
+// --- メディア種別 ---
+export type MediaType = "before" | "process" | "after";
+
+// --- 動画生成ステータス ---
+export type VideoStatus = "pending" | "processing" | "done" | "failed";
+
+// --- スキル（わざ）---
+export type Skill = {
+  skill_id: number;
+  skill_name: string;
+  display_order: number;
+};
+
+// --- タグ ---
+export type Tag = {
+  tag_id: number;
+  tag_name: string;
+  display_order: number;
+};
+
+// --- 記録一覧（GET /records レスポンス）---
+export type RecordSummary = {
+  record_id: string;
+  activity_name: string;
+  activity_date: string; // "YYYY-MM-DD"
+};
+
+// --- 記録詳細（GET /records/{record_id} レスポンス）---
+export type RecordDetail = {
+  record_id: string;
+  activity_name: string;
+  reflection: string | null;
+  skills: string[]; // skill_name の配列
+  tags: string[]; // tag_name の配列
+};
+
+// --- 記録作成リクエスト（POST /records）---
+export type CreateRecordRequest = {
+  user_id: string;
+  fiscal_year: number;
+  activity_date: string; // "YYYY-MM-DD"
+  location: Location;
+  activity_name: string;
+  reflection?: string;
+  bgm_type: BgmType;
+  skill_ids: number[];
+  tag_ids: number[];
+};
+
+// --- AIアドバイスリクエスト（POST /records/advice）---
+export type AdviceRequest = {
+  activity_name: string;
+  reflection: string;
+  skills: string[];
+  tags: string[];
+};
+
+// --- AIアドバイスレスポンス ---
+export type AdviceResponse = {
+  advice: string;
+};
+
+// --- メディア ---
+export type Media = {
+  media_type: MediaType;
+  gcs_path: string;
+};
+
+// --- ショート動画 ---
+export type ShortVideo = {
+  status: VideoStatus;
+  video_url?: string;
+};
+
+// --- ものがたり動画 ---
+export type LongVideo = {
+  status: VideoStatus;
+  video_url?: string;
+};

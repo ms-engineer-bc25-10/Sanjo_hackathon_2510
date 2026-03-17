@@ -1,51 +1,49 @@
-"use client"
+"use client";
 
-import { useState, useRef, useEffect } from "react"
-import { Hammer, Menu, User, Settings, HelpCircle, LogOut, X } from "lucide-react"
+import { useState, useRef, useEffect } from "react";
+import { Hammer, Menu, User, Settings, HelpCircle, LogOut, X } from "lucide-react";
 
 interface AppHeaderProps {
-  onNavigate: (page: string) => void
+  onNavigate: (page: string) => void;
 }
 
 export function AppHeader({ onNavigate }: AppHeaderProps) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false)
+        setMenuOpen(false);
       }
     }
     if (menuOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
+      document.addEventListener("mousedown", handleClickOutside);
     }
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [menuOpen])
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
 
   const menuItems = [
     { icon: User, label: "プロフィール" },
     { icon: Settings, label: "設定" },
     { icon: HelpCircle, label: "ヘルプ" },
     { icon: LogOut, label: "ログアウト" },
-  ]
+  ];
 
   return (
     <header className="relative flex min-h-16 items-center justify-between bg-sidebar px-6 lg:px-8">
       {/* ロゴ = ホームボタン */}
       <button
         onClick={() => {
-          onNavigate("home")
-          setMenuOpen(false)
+          onNavigate("home");
+          setMenuOpen(false);
         }}
         className="flex items-center gap-3 rounded-lg transition-opacity hover:opacity-80"
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-accent">
           <Hammer className="h-4 w-4 text-sidebar-accent-foreground" />
         </div>
-        <h1 className="text-sm font-bold text-sidebar-primary">
-          {"三条ものづくりノート"}
-        </h1>
+        <h1 className="text-sm font-bold text-sidebar-primary">{"三条ものづくりノート"}</h1>
       </button>
 
       {/* ハンバーガーメニュー */}
@@ -80,5 +78,5 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
         )}
       </div>
     </header>
-  )
+  );
 }

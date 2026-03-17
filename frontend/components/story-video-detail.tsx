@@ -1,66 +1,80 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import { ArrowLeft, Play, BarChart3, Wrench, Tag, Download, School, MapPin, Home } from "lucide-react"
-import { sampleExperiences } from "@/lib/sample-data"
-import type { SummaryVideo } from "./summary-view"
+import Image from "next/image";
+import {
+  ArrowLeft,
+  Play,
+  BarChart3,
+  Wrench,
+  Tag,
+  Download,
+  School,
+  MapPin,
+  Home,
+} from "lucide-react";
+import { sampleExperiences } from "@/lib/sample-data";
+import type { SummaryVideo } from "./summary-view";
 
 interface StoryVideoDetailProps {
-  video: SummaryVideo
-  onBack: () => void
+  video: SummaryVideo;
+  onBack: () => void;
 }
 
 export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
-  const totalExperiences = sampleExperiences.length
+  const totalExperiences = sampleExperiences.length;
 
   // 場所ごとの体験数（activityLocationがある場合）
   const locationCounts = sampleExperiences.reduce(
     (acc, exp) => {
-      const loc = (exp as any).activityLocation
-      if (loc) acc[loc] = (acc[loc] || 0) + 1
-      return acc
+      const loc = (exp as any).activityLocation;
+      if (loc) acc[loc] = (acc[loc] || 0) + 1;
+      return acc;
     },
     {} as Record<string, number>
-  )
+  );
 
   const locationItems = [
     { label: "学校", icon: School, count: locationCounts["学校"] || 0 },
     { label: "地域", icon: MapPin, count: locationCounts["地域"] || 0 },
     { label: "家庭", icon: Home, count: locationCounts["家庭"] || 0 },
-  ]
+  ];
 
   const topSkills = Object.entries(
-    sampleExperiences.flatMap((e) => e.skills).reduce(
-      (acc, skill) => {
-        acc[skill] = (acc[skill] || 0) + 1
-        return acc
-      },
-      {} as Record<string, number>
-    )
+    sampleExperiences
+      .flatMap((e) => e.skills)
+      .reduce(
+        (acc, skill) => {
+          acc[skill] = (acc[skill] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>
+      )
   )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([skill]) => skill)
+    .map(([skill]) => skill);
 
   const topTags = Object.entries(
-    sampleExperiences.flatMap((e) => e.tags).reduce(
-      (acc, tag) => {
-        acc[tag] = (acc[tag] || 0) + 1
-        return acc
-      },
-      {} as Record<string, number>
-    )
+    sampleExperiences
+      .flatMap((e) => e.tags)
+      .reduce(
+        (acc, tag) => {
+          acc[tag] = (acc[tag] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>
+      )
   )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([tag]) => tag)
+    .map(([tag]) => tag);
 
   const handleDownload = () => {
-    const link = document.createElement("a")
-    link.href = video.image
-    link.download = `ものがたり動画_${video.year}年度_${video.grade}年${video.className}組.mp4`
-    link.click()
-  }
+    const link = document.createElement("a");
+    link.href = video.image;
+    link.download = `ものがたり動画_${video.year}年度_${video.grade}年${video.className}組.mp4`;
+    link.click();
+  };
 
   return (
     <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
@@ -80,8 +94,7 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
           <span className="text-sm font-medium text-muted-foreground">{video.school_name}</span>
         </div>
         <h2 className="mb-6 text-2xl font-bold text-foreground">
-          {video.grade}年
-          {video.className}組
+          {video.grade}年{video.className}組
         </h2>
 
         {/* 動画サムネイル */}
@@ -113,7 +126,6 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
 
         {/* サマリーカード */}
         <div className="grid grid-cols-3 gap-4">
-
           {/* 登録体験数＋場所ごとの回数 */}
           <div className="rounded-2xl border-2 border-border bg-card p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-2 text-muted-foreground">
@@ -183,5 +195,5 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

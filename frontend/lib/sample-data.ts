@@ -1,149 +1,62 @@
-import type { Experience } from "./types"
+// =====================
+// sample-data.ts
+// frontend/lib/sample-data.ts
+// =====================
 
-export const sampleExperiences: Experience[] = [
+import type { User, Skill, Tag, RecordSummary, RecordDetail } from "./types";
+
+// --- デモユーザー（姫野さゆり）---
+export const DEMO_USER: User = {
+  user_id: "11111111-1111-1111-1111-111111111111",
+  display_name: "姫野さゆり",
+  school_grade: 5,
+  class_name: "2",
+};
+
+// --- わざ一覧 ---
+export const SKILLS: Skill[] = [
+  { skill_id: 1, skill_name: "たたく・こねる", display_order: 1 },
+  { skill_id: 2, skill_name: "熱する・冷やす", display_order: 2 },
+  { skill_id: 3, skill_name: "切る", display_order: 3 },
+  { skill_id: 4, skill_name: "削る・みがく", display_order: 4 },
+  { skill_id: 5, skill_name: "つなげる・組み立て", display_order: 5 },
+  { skill_id: 6, skill_name: "描く・塗る", display_order: 6 },
+];
+
+// --- タグ一覧 ---
+export const TAGS: Tag[] = [
+  { tag_id: 1, tag_name: "#匠の技", display_order: 1 },
+  { tag_id: 2, tag_name: "#工夫した", display_order: 2 },
+  { tag_id: 3, tag_name: "#苦労した", display_order: 3 },
+  { tag_id: 4, tag_name: "#失敗から学んだ", display_order: 4 },
+  { tag_id: 5, tag_name: "#一緒にやった", display_order: 5 },
+  { tag_id: 6, tag_name: "#最後までやりぬいた", display_order: 6 },
+  { tag_id: 7, tag_name: "#こだわり派", display_order: 7 },
+  { tag_id: 8, tag_name: "#丁寧", display_order: 8 },
+  { tag_id: 9, tag_name: "#新発見", display_order: 9 },
+  { tag_id: 10, tag_name: "#お気に入り", display_order: 10 },
+];
+
+// --- 記録一覧（GET /records レスポンス相当）---
+export const SAMPLE_RECORDS: RecordSummary[] = [
   {
-    id: "1",
-    date: "2025-04-15",
-    title: "和釘づくり体験",
-    image: "/images/wagugi.jpg",
-    skills: ["たたく・こねる", "熱する"],
-    tags: ["#工夫した", "#こだわり派"],
-    kodawari: "釘の先をきれいにとがらせるために、何度もたたく角度を調整した",
-    nextChallenge: "もっと長い和釘を作ってみたい",
-    aiComment: "金づちの使い方がとても上手になっていますね。角度を工夫したところが素晴らしいです！",
-    year: 2025,
-    semester: "first",
+    record_id: "22222222-2222-2222-2222-222222222222",
+    activity_name: "和釘づくり",
+    activity_date: "2025-06-10",
   },
   {
-    id: "2",
-    date: "2025-05-20",
-    title: "包丁とぎ体験",
-    image: "/images/houchou.jpg",
-    skills: ["削る・みがく"],
-    tags: ["#最後までやった", "#発見した"],
-    kodawari: "砥石に当てる角度を一定にすることを意識した",
-    nextChallenge: "家の包丁もといでみたい",
-    aiComment: "一定の角度を保つのは難しい技術です。集中力がすごいですね！",
-    year: 2025,
-    semester: "first",
+    record_id: "33333333-3333-3333-3333-333333333333",
+    activity_name: "包丁づくり",
+    activity_date: "2025-07-15",
   },
-  {
-    id: "3",
-    date: "2025-06-10",
-    title: "木製いすづくり",
-    image: "/images/isu.jpg",
-    skills: ["切る", "削る・みがく", "つなげる・組みたて"],
-    tags: ["#工夫した", "#協力した"],
-    kodawari: "座る部分の角をやすりでなめらかにした",
-    nextChallenge: "棚も作ってみたい",
-    aiComment: "3つの技術を組み合わせて、一つの作品を完成させました。すごい！",
-    year: 2025,
-    semester: "first",
-  },
-  {
-    id: "4",
-    date: "2025-07-05",
-    title: "鋳造体験",
-    image: "/images/chuzo.jpg",
-    skills: ["熱する", "たたく・こねる"],
-    tags: ["#失敗から学んだ", "#まずは一歩"],
-    kodawari: "型にすき間ができないように、しっかり押し固めた",
-    nextChallenge: "オリジナルの形を作りたい",
-    aiComment: "型作りの丁寧さが仕上がりに出ていますね。次は自分だけのデザインに挑戦だ！",
-    year: 2025,
-    semester: "first",
-  },
-  {
-    id: "5",
-    date: "2025-09-12",
-    title: "木箱づくり",
-    image: "/images/kibako.jpg",
-    skills: ["切る", "たたく・こねる", "つなげる・組みたて"],
-    tags: ["#こだわり派", "#最後までやった"],
-    kodawari: "ふたがぴったり閉まるようにサイズをそろえた",
-    nextChallenge: "模様を彫ってみたい",
-    aiComment: "正確に測って切る力がついてきましたね。ものを大切にする心も育っています。",
-    year: 2025,
-    semester: "first",
-  },
-  {
-    id: "6",
-    date: "2025-10-08",
-    title: "金属みがき体験",
-    image: "/images/kinzoku.jpg",
-    skills: ["削る・みがく"],
-    tags: ["#最後までやった", "#発見した"],
-    kodawari: "表面がピカピカになるまで粗さを変えてみがいた",
-    nextChallenge: "自分だけのスプーンを作りたい",
-    aiComment: "根気よく磨き続ける集中力が素晴らしいです！仕上がりがとてもきれいですね。",
-    year: 2025,
-    semester: "second",
-  },
-  // 2024年度の体験
-  {
-    id: "7",
-    date: "2024-05-18",
-    title: "和釘づくり体験",
-    image: "/images/wagugi.jpg",
-    skills: ["たたく・こねる", "熱する"],
-    tags: ["#工夫した", "#発見した"],
-    kodawari: "金づちを持つ位置を変えて打ちやすさを試した",
-    nextChallenge: "太い釘を作りたい",
-    aiComment: "試行錯誤しながら自分に合った方法を見つけましたね。",
-    year: 2024,
-    semester: "first",
-  },
-  {
-    id: "8",
-    date: "2024-06-25",
-    title: "包丁とぎ体験",
-    image: "/images/houchou.jpg",
-    skills: ["削る・みがく"],
-    tags: ["#最後までやった"],
-    kodawari: "砥石をしっかり水に浸して準備した",
-    nextChallenge: "研ぐ角度をもっと安定させたい",
-    aiComment: "準備の大切さをわかっていますね。基本がしっかりしています。",
-    year: 2024,
-    semester: "first",
-  },
-  {
-    id: "9",
-    date: "2024-10-12",
-    title: "鋳造体験",
-    image: "/images/chuzo.jpg",
-    skills: ["熱する", "たたく・こねる"],
-    tags: ["#失敗から学んだ", "#協力した"],
-    kodawari: "友達と協力して型を固定した",
-    nextChallenge: "一人でもできるようになりたい",
-    aiComment: "協力して作業する姿勢が素晴らしいです。",
-    year: 2024,
-    semester: "second",
-  },
-  // 2023年度の体験
-  {
-    id: "10",
-    date: "2023-07-08",
-    title: "木製いすづくり",
-    image: "/images/isu.jpg",
-    skills: ["切る", "つなげる・組みたて"],
-    tags: ["#こだわり派", "#最後までやった"],
-    kodawari: "脚の長さを揃えるのに時間をかけた",
-    nextChallenge: "背もたれ付きの椅子を作りたい",
-    aiComment: "丁寧に長さを揃える姿勢が素晴らしいです。",
-    year: 2023,
-    semester: "first",
-  },
-  {
-    id: "11",
-    date: "2023-11-20",
-    title: "金属みがき体験",
-    image: "/images/kinzoku.jpg",
-    skills: ["削る・みがく"],
-    tags: ["#発見した", "#工夫した"],
-    kodawari: "磨く方向を一定にして綺麗に仕上げた",
-    nextChallenge: "もっと細かいところまで磨きたい",
-    aiComment: "磨く方向を意識するのは上級者のテクニックです！",
-    year: 2023,
-    semester: "second",
-  },
-]
+];
+
+// --- 記録詳細（GET /records/{record_id} レスポンス相当）---
+export const SAMPLE_RECORD_DETAIL: RecordDetail = {
+  record_id: "22222222-2222-2222-2222-222222222222",
+  activity_name: "和釘づくり",
+  reflection:
+    "釘の先をきれいにとがらせるために、何度もたたく角度を調整した。形になったときはうれしかった。家の柱に飾りたいな。",
+  skills: ["たたく・こねる", "熱する・冷やす"],
+  tags: ["#工夫した", "#こだわり派"],
+};

@@ -1,41 +1,41 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { ArrowLeft, Loader2 } from "lucide-react"
-import { Progress } from "@/components/ui/progress"
+import { useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 interface CreateStoryVideoProps {
-  onBack: () => void
-  onComplete: (videoId: string) => void
+  onBack: () => void;
+  onComplete: (videoId: string) => void;
 }
 
-const yearOptions = ["2024年度", "2025年度"]
+const yearOptions = ["2024年度", "2025年度"];
 
 export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) {
-  const [selectedYear, setSelectedYear] = useState(yearOptions[0])
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const [selectedYear, setSelectedYear] = useState(yearOptions[0]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   const handleCreate = () => {
-    setIsGenerating(true)
-    setProgress(0)
+    setIsGenerating(true);
+    setProgress(0);
 
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval)
+          clearInterval(interval);
           setTimeout(() => {
-            setIsGenerating(false)
+            setIsGenerating(false);
             // 選択された年度に対応する動画IDへ遷移
-            const videoId = selectedYear === "2024年度" ? "1" : "2"
-            onComplete(videoId)
-          }, 500)
-          return 100
+            const videoId = selectedYear === "2024年度" ? "1" : "2";
+            onComplete(videoId);
+          }, 500);
+          return 100;
         }
-        return prev + Math.random() * 15
-      })
-    }, 300)
-  }
+        return prev + Math.random() * 15;
+      });
+    }, 300);
+  };
 
   if (isGenerating) {
     return (
@@ -58,7 +58,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -74,7 +74,9 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
       <div className="mx-auto max-w-2xl">
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-foreground">{"新しいものがたり動画を作る"}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{"今年度の成長をダイジェストで見てみよう！"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {"今年度の成長をダイジェストで見てみよう！"}
+          </p>
         </div>
 
         <div className="flex flex-col gap-8">
@@ -97,7 +99,13 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
                 ))}
               </select>
               <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
@@ -114,5 +122,5 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,21 +1,14 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import type { Experience } from "@/lib/types"
-import { skillItems } from "@/lib/types"
-import {
-  Hammer,
-  Flame,
-  Scissors,
-  Sparkles,
-  Puzzle,
-  Paintbrush,
-} from "lucide-react"
+import Image from "next/image";
+import type { Experience } from "@/lib/types";
+import { skillItems } from "@/lib/types";
+import { Hammer, Flame, Scissors, Sparkles, Puzzle, Paintbrush } from "lucide-react";
 
 interface ExperienceCardProps {
-  experience: Experience
-  onClick: (id: string) => void
-  priority?: boolean
+  experience: Experience;
+  onClick: (id: string) => void;
+  priority?: boolean;
 }
 
 const skillIcons: Record<string, React.ElementType> = {
@@ -25,7 +18,7 @@ const skillIcons: Record<string, React.ElementType> = {
   Sparkles,
   Puzzle,
   Paintbrush,
-}
+};
 
 export function ExperienceCard({ experience, onClick, priority = false }: ExperienceCardProps) {
   return (
@@ -53,8 +46,8 @@ export function ExperienceCard({ experience, onClick, priority = false }: Experi
         <h3 className="text-sm font-bold text-card-foreground">{experience.title}</h3>
         <div className="flex flex-wrap gap-1.5">
           {experience.skills.slice(0, 3).map((skillLabel) => {
-            const skillDef = skillItems.find((s) => s.label === skillLabel)
-            const Icon = skillDef ? skillIcons[skillDef.icon] : Sparkles
+            const skillDef = skillItems.find((s) => s.label === skillLabel);
+            const Icon = skillDef ? skillIcons[skillDef.icon] : Sparkles;
             return (
               <span
                 key={skillLabel}
@@ -71,12 +64,12 @@ export function ExperienceCard({ experience, onClick, priority = false }: Experi
                 <Icon className="h-3 w-3" />
                 {skillLabel}
               </span>
-            )
+            );
           })}
         </div>
       </div>
     </button>
-  )
+  );
 }
 
 export function NewExperienceCard({ onClick }: { onClick: () => void }) {
@@ -90,5 +83,5 @@ export function NewExperienceCard({ onClick }: { onClick: () => void }) {
       </div>
       <span className="text-sm font-bold text-primary/70">{"新しい体験を記録"}</span>
     </button>
-  )
+  );
 }

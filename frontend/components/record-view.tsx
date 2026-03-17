@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState, useRef } from "react"
+import { useState, useRef } from "react";
 import {
   ArrowLeft,
   Upload,
@@ -18,13 +18,13 @@ import {
   MapPin,
   Home,
   Music,
-} from "lucide-react"
-import { skillItems, tagOptions } from "@/lib/types"
-import { Progress } from "@/components/ui/progress"
+} from "lucide-react";
+import { skillItems, tagOptions } from "@/lib/types";
+import { Progress } from "@/components/ui/progress";
 
 interface RecordViewProps {
-  onBack: () => void
-  onSave: () => void
+  onBack: () => void;
+  onSave: () => void;
 }
 
 const skillIcons: Record<string, React.ElementType> = {
@@ -34,98 +34,100 @@ const skillIcons: Record<string, React.ElementType> = {
   Sparkles,
   Puzzle,
   Paintbrush,
-}
+};
 
-type UploadSlot = "before" | "process" | "after"
-type ActivityLocation = "学校" | "地域" | "家庭" | null
-type BgmOption = "なし" | "活気ある" | "集中" | "伝統的" | "達成感"
+type UploadSlot = "before" | "process" | "after";
+type ActivityLocation = "学校" | "地域" | "家庭" | null;
+type BgmOption = "なし" | "活気ある" | "集中" | "伝統的" | "達成感";
 
 const locationEmojis: Record<string, string> = {
   学校: "🏫",
   地域: "🤝",
   家庭: "🌱",
-}
+};
 
 const slotLabels: Record<UploadSlot, string> = {
   before: "作る前の写真（あれば）",
   process: "作っている動画（あれば）",
   after: "完成した写真（必ず）",
-}
+};
 
-const bgmOptions: BgmOption[] = ["なし", "活気ある", "集中", "伝統的", "達成感"]
+const bgmOptions: BgmOption[] = ["なし", "活気ある", "集中", "伝統的", "達成感"];
 
 export function RecordView({ onBack, onSave }: RecordViewProps) {
-  const [title, setTitle] = useState("")
-  const [date, setDate] = useState("")
-  const [impression, setImpression] = useState("")
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [impression, setImpression] = useState("");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [previewImages, setPreviewImages] = useState<Record<UploadSlot, string | null>>({
     before: null,
     process: null,
     after: null,
-  })
-  const [isSaving, setIsSaving] = useState(false)
-  const [saveProgress, setSaveProgress] = useState(0)
-  const [activityLocation, setActivityLocation] = useState<ActivityLocation>(null)
-  const [aiFeedback, setAiFeedback] = useState("")
-  const [isLoadingFeedback, setIsLoadingFeedback] = useState(false)
-  const [selectedBgm, setSelectedBgm] = useState<BgmOption>("なし")
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveProgress, setSaveProgress] = useState(0);
+  const [activityLocation, setActivityLocation] = useState<ActivityLocation>(null);
+  const [aiFeedback, setAiFeedback] = useState("");
+  const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
+  const [selectedBgm, setSelectedBgm] = useState<BgmOption>("なし");
 
   const fileInputRefs = {
     before: useRef<HTMLInputElement>(null),
     process: useRef<HTMLInputElement>(null),
     after: useRef<HTMLInputElement>(null),
-  }
+  };
 
   const toggleSkill = (label: string) => {
     setSelectedSkills((prev) =>
       prev.includes(label) ? prev.filter((s) => s !== label) : [...prev, label]
-    )
-  }
+    );
+  };
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    )
-  }
+    );
+  };
 
   const handleFileChange = (slot: UploadSlot) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onloadend = () => {
-        setPreviewImages((prev) => ({ ...prev, [slot]: reader.result as string }))
-      }
-      reader.readAsDataURL(file)
+        setPreviewImages((prev) => ({ ...prev, [slot]: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
     }
-  }
+  };
 
   const handleAdvice = () => {
-    setIsLoadingFeedback(true)
+    setIsLoadingFeedback(true);
     setTimeout(() => {
-      setAiFeedback("よく頑張りました！工夫した点がよく伝わります。次はさらに道具の使い方を意識してみよう！")
-      setIsLoadingFeedback(false)
-    }, 1500)
-  }
+      setAiFeedback(
+        "よく頑張りました！工夫した点がよく伝わります。次はさらに道具の使い方を意識してみよう！"
+      );
+      setIsLoadingFeedback(false);
+    }, 1500);
+  };
 
   const handleSave = () => {
-    setIsSaving(true)
-    setSaveProgress(0)
+    setIsSaving(true);
+    setSaveProgress(0);
     const interval = setInterval(() => {
       setSaveProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval)
+          clearInterval(interval);
           setTimeout(() => {
-            setIsSaving(false)
-            onSave()
-          }, 500)
-          return 100
+            setIsSaving(false);
+            onSave();
+          }, 500);
+          return 100;
         }
-        return prev + Math.random() * 15
-      })
-    }, 300)
-  }
+        return prev + Math.random() * 15;
+      });
+    }, 300);
+  };
 
   if (isSaving) {
     return (
@@ -136,7 +138,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           </div>
           <div className="text-center">
             <h3 className="text-xl font-bold text-foreground">{"AIが動画を編集中..."}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{"体験をまとめた動画を作成しています"}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {"体験をまとめた動画を作成しています"}
+            </p>
           </div>
           <div className="w-full">
             <Progress value={Math.min(saveProgress, 100)} className="h-3" />
@@ -146,7 +150,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -160,27 +164,33 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       </button>
 
       <div className="mx-auto max-w-2xl">
-
         {/* ⑩ タイトル・ステップ表記 */}
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-foreground">{"新しい体験を記録する"}</h2>
           <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">1</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              1
+            </span>
             <span>{"写真や動画を入れる"}</span>
             <span className="text-muted-foreground/40">{"→"}</span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">2</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+              2
+            </span>
             <span>{"活動や感想を書く"}</span>
             <span className="text-muted-foreground/40">{"→"}</span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">3</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+              3
+            </span>
             <span>{"動画を作る"}</span>
           </div>
         </div>
 
         <div className="flex flex-col gap-8">
-
           {/* ② 動画アップロード（一番上） */}
           <div>
-            <label className="mb-1 block text-sm font-bold text-foreground">{"動画をアップロード"}</label>
+            <label className="mb-1 block text-sm font-bold text-foreground">
+              {"動画をアップロード"}
+            </label>
             {/* ⑥ 案内文 */}
             <p className="mb-3 text-xs text-muted-foreground">{"タップして動画を選んでね"}</p>
             <div className="grid grid-cols-3 gap-3">
@@ -221,7 +231,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* 日付 */}
           <div>
-            <label htmlFor="date" className="mb-3 block text-sm font-bold text-foreground">{"日付"}</label>
+            <label htmlFor="date" className="mb-3 block text-sm font-bold text-foreground">
+              {"日付"}
+            </label>
             <input
               id="date"
               type="date"
@@ -233,7 +245,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* 活動名 */}
           <div>
-            <label htmlFor="title" className="mb-3 block text-sm font-bold text-foreground">{"活動名"}</label>
+            <label htmlFor="title" className="mb-3 block text-sm font-bold text-foreground">
+              {"活動名"}
+            </label>
             <div className="relative">
               <input
                 id="title"
@@ -258,10 +272,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 <button
                   key={loc}
                   onClick={() => setActivityLocation(loc)}
-                  className={`flex flex-1 min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition-all ${activityLocation === loc
+                  className={`flex flex-1 min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition-all ${
+                    activityLocation === loc
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40"
-                    }`}
+                  }`}
                 >
                   <span className="text-base">{locationEmojis[loc!]}</span>
                   {loc}
@@ -276,23 +291,24 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
             <p className="mb-4 text-xs text-muted-foreground">{"使った「わざ」を1つ以上選ぼう"}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {skillItems.map((skill) => {
-                const Icon = skillIcons[skill.icon]
-                const isSelected = selectedSkills.includes(skill.label)
+                const Icon = skillIcons[skill.icon];
+                const isSelected = selectedSkills.includes(skill.label);
                 return (
                   <button
                     key={skill.id}
                     onClick={() => toggleSkill(skill.label)}
-                    className={`relative flex min-h-[80px] flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-sm font-bold transition-all ${isSelected
+                    className={`relative flex min-h-[80px] flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-sm font-bold transition-all ${
+                      isSelected
                         ? `border-${skill.color} bg-${skill.color}/10 text-${skill.color}`
                         : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:bg-secondary"
-                      }`}
+                    }`}
                     style={
                       isSelected
                         ? {
-                          borderColor: `var(--${skill.color})`,
-                          backgroundColor: `color-mix(in srgb, var(--${skill.color}) 10%, transparent)`,
-                          color: `var(--${skill.color})`,
-                        }
+                            borderColor: `var(--${skill.color})`,
+                            backgroundColor: `color-mix(in srgb, var(--${skill.color}) 10%, transparent)`,
+                            color: `var(--${skill.color})`,
+                          }
                         : undefined
                     }
                   >
@@ -307,44 +323,53 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                     <Icon className="h-6 w-6" />
                     <span className="text-center text-xs leading-tight">{skill.label}</span>
                   </button>
-                )
+                );
               })}
             </div>
           </div>
 
           {/* タグ選択 */}
           <div>
-            <label className="mb-1 block text-sm font-bold text-foreground">{"タグをつけよう"}</label>
-            <p className="mb-4 text-xs text-muted-foreground">{"この体験にぴったりな「タグ」を1つ以上選ぼう"}</p>
+            <label className="mb-1 block text-sm font-bold text-foreground">
+              {"タグをつけよう"}
+            </label>
+            <p className="mb-4 text-xs text-muted-foreground">
+              {"この体験にぴったりな「タグ」を1つ以上選ぼう"}
+            </p>
             <div className="flex flex-wrap gap-2">
               {tagOptions.map((tag) => {
-                const isSelected = selectedTags.includes(tag)
+                const isSelected = selectedTags.includes(tag);
                 return (
                   <button
                     key={tag}
                     onClick={() => toggleTag(tag)}
-                    className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${isSelected
+                    className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${
+                      isSelected
                         ? "border-accent bg-accent text-accent-foreground shadow-sm"
                         : "border-border bg-card text-muted-foreground hover:border-accent/40 hover:bg-accent/5"
-                      }`}
+                    }`}
                   >
                     {tag}
                   </button>
-                )
+                );
               })}
             </div>
           </div>
 
           {/* 感想（200文字）⑨ プレースホルダー質問形式 */}
           <div>
-            <label htmlFor="impression" className="mb-3 block text-sm font-bold text-foreground">{"感想"}</label>
+            <label htmlFor="impression" className="mb-3 block text-sm font-bold text-foreground">
+              {"感想"}
+            </label>
             <div className="relative">
               <textarea
                 id="impression"
                 maxLength={200}
                 value={impression}
                 onChange={(e) => setImpression(e.target.value)}
-                placeholder={"どこがむずかしかった？\nうまくできたところは？\nつぎやってみたいことは？"}
+                placeholder={
+                  "どこがむずかしかった？\nうまくできたところは？\nつぎやってみたいことは？"
+                }
                 rows={4}
                 className="w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
               />
@@ -389,10 +414,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 <button
                   key={bgm}
                   onClick={() => setSelectedBgm(bgm)}
-                  className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${selectedBgm === bgm
+                  className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${
+                    selectedBgm === bgm
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40"
-                    }`}
+                  }`}
                 >
                   {bgm}
                 </button>
@@ -408,9 +434,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
             <Video className="h-5 w-5" />
             {"記録して動画を作る"}
           </button>
-
         </div>
       </div>
     </div>
-  )
+  );
 }

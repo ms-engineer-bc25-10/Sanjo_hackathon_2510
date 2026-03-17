@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { Home, PenSquare, Film, Hammer } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Home, PenSquare, Film, Hammer } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface AppSidebarProps {
-  currentPage: string
-  activeTab?: string
-  onNavigate: (page: string) => void
+  currentPage: string;
+  activeTab?: string;
+  onNavigate: (page: string) => void;
 }
 
 const navItems = [
   { id: "home", label: "ホーム", icon: Home },
   { id: "record", label: "記録する", icon: PenSquare },
   { id: "summary", label: "ものがたり動画", icon: Film },
-]
+];
 
 export function AppSidebar({ currentPage, activeTab, onNavigate }: AppSidebarProps) {
   return (
@@ -23,20 +23,24 @@ export function AppSidebar({ currentPage, activeTab, onNavigate }: AppSidebarPro
           <Hammer className="h-5 w-5 text-sidebar-accent-foreground" />
         </div>
         <div>
-          <h1 className="text-sm font-bold text-sidebar-primary">三条ものづくり<br />ノート</h1>
+          <h1 className="text-sm font-bold text-sidebar-primary">
+            三条ものづくり
+            <br />
+            ノート
+          </h1>
           {/* <p className="text-xs text-sidebar-foreground/60">{"ノート"}</p> */}
         </div>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
         {navItems.map((item) => {
-          const Icon = item.icon
+          const Icon = item.icon;
           const isActive =
             item.id === "summary"
               ? currentPage === "home" && activeTab === "summary"
               : item.id === "home"
                 ? currentPage === "home" && activeTab !== "summary"
-                : currentPage === item.id
+                : currentPage === item.id;
           return (
             <button
               key={item.id}
@@ -51,9 +55,9 @@ export function AppSidebar({ currentPage, activeTab, onNavigate }: AppSidebarPro
               <Icon className="h-5 w-5 shrink-0" />
               {item.label}
             </button>
-          )
+          );
         })}
       </nav>
     </aside>
-  )
+  );
 }

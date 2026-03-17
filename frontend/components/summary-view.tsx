@@ -1,16 +1,15 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-
+import Image from "next/image";
 
 export interface SummaryVideo {
-  id: string
-  year: number
-  school_name: string
-  grade: number
-  className: string
-  image: string
-  experienceCount: number
+  id: string;
+  year: number;
+  school_name: string;
+  grade: number;
+  className: string;
+  image: string;
+  experienceCount: number;
 }
 
 export const summaryVideos: SummaryVideo[] = [
@@ -50,11 +49,11 @@ export const summaryVideos: SummaryVideo[] = [
     image: "/images/isu.jpg",
     experienceCount: 3,
   },
-]
+];
 
 interface SummaryViewProps {
-  onSelectVideo: (id: string) => void
-  onCreateVideo: () => void
+  onSelectVideo: (id: string) => void;
+  onCreateVideo: () => void;
 }
 
 export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) {
@@ -67,11 +66,16 @@ export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) 
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
         <NewStoryVideoCard onClick={onCreateVideo} />
         {summaryVideos.map((video, index) => (
-          <SummaryVideoCard key={video.id} video={video} priority={index === 0} onSelect={onSelectVideo} />
+          <SummaryVideoCard
+            key={video.id}
+            video={video}
+            priority={index === 0}
+            onSelect={onSelectVideo}
+          />
         ))}
       </div>
     </div>
-  )
+  );
 }
 
 function SummaryVideoCard({
@@ -79,9 +83,9 @@ function SummaryVideoCard({
   priority = false,
   onSelect,
 }: {
-  video: SummaryVideo
-  priority?: boolean
-  onSelect: (id: string) => void
+  video: SummaryVideo;
+  priority?: boolean;
+  onSelect: (id: string) => void;
 }) {
   return (
     <button
@@ -96,14 +100,12 @@ function SummaryVideoCard({
           priority={priority}
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
-
       </div>
       <div className="flex flex-col gap-1 p-4">
         <span className="text-xs font-medium text-primary/70">{`${video.year}年度`}</span>
         <span className="text-sm font-bold text-card-foreground">{video.school_name}</span>
         <span className="text-sm font-bold text-card-foreground">
-          {video.grade}年
-          {video.className}組
+          {video.grade}年{video.className}組
         </span>
         <span className="mt-1 text-xs text-muted-foreground">
           {"体験数："}
@@ -111,7 +113,7 @@ function SummaryVideoCard({
         </span>
       </div>
     </button>
-  )
+  );
 }
 
 function NewStoryVideoCard({ onClick }: { onClick: () => void }) {
@@ -123,7 +125,9 @@ function NewStoryVideoCard({ onClick }: { onClick: () => void }) {
       <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-tag-light/80 text-tag-light-foreground">
         <span className="text-3xl font-light">+</span>
       </div>
-      <span className="text-sm font-bold text-tag-light-foreground">{"新しいものがたり動画を作成"}</span>
+      <span className="text-sm font-bold text-tag-light-foreground">
+        {"新しいものがたり動画を作成"}
+      </span>
     </button>
-  )
+  );
 }
