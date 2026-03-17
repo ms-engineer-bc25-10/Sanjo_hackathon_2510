@@ -14,6 +14,12 @@ class LocationEnum(str, enum.Enum):
     home = "home"
 
 
+class MediaTypeEnum(str, enum.Enum):
+    before = "before"
+    process = "process"
+    after = "after"
+
+
 class BgmTypeEnum(str, enum.Enum):
     none = "none"
     bgm1 = "bgm1"
@@ -129,7 +135,7 @@ class MediaUploadResponse(BaseModel):
 
 
 class MediaResponse(BaseModel):
-    media_type: str
+    media_type: MediaTypeEnum
     gcs_path: str
     thumbnail_url: Optional[str] = None
 
