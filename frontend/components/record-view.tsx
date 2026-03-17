@@ -19,8 +19,23 @@ import {
   Home,
   Music,
 } from "lucide-react";
-import { skillItems, tagOptions } from "@/lib/types";
+import { SKILLS, TAGS } from "@/lib/sample-data";
 import { Progress } from "@/components/ui/progress";
+
+/** SKILLS を record-view 用の skillItems 形式に変換（icon, color を付与） */
+const skillItems = SKILLS.map((skill, index) => {
+  const icons = ["Hammer", "Flame", "Scissors", "Sparkles", "Puzzle", "Paintbrush"] as const;
+  const colors = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-1"] as const;
+  return {
+    id: skill.skill_id,
+    label: skill.skill_name,
+    icon: icons[index % icons.length],
+    color: colors[index % colors.length],
+  };
+});
+
+/** TAGS から tag_name の配列を取得 */
+const tagOptions = TAGS.map((t) => t.tag_name);
 
 interface RecordViewProps {
   onBack: () => void;
