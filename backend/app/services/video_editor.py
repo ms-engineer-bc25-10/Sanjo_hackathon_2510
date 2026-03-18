@@ -1,0 +1,291 @@
+"""
+video_editor.py — ショート動画を生成するサービス
+
+フロー:
+  1. GCS からメディア（画像 or 動画）をローカル tmp にダウンロード
+  2. ffmpeg で各クリップを 480p MP4 に変換（画像なら 3 秒ループ）
+  3. 先頭に活動名タイトルクリップ（3 秒・濃紺背景）を追加
+  4. before → process → after の順にクリップを結合
+  5. BGM を重ねる（bgm_type != none の場合）
+  6. 完成動画を GCS にアップロード
+  7. DB の ShortVideo ステータスを更新
+"""
+
+import logging
+import os
+import subprocess
+import tempfile
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
+
+from google.cloud import storage
+from sqlalchemy.orm import Session
+
+from app.models.models import (
+    BgmTypeEnum,
+    Media,
+    MediaTypeEnum,
+    Record,
+    ShortVideo,
+    VideoStatusEnum,
+)
+
+logger = logging.getLogger(__name__)
+
+# BGM ファイルは Docker コンテナ内 /app/bgm/ に配置
+BGM_DIR = Path(os.getenv("BGM_DIR", "/app/bgm"))
+GCS_BUCKET = os.getenv("GCS_BUCKET", "")
+
+# 画像を動画化する際のクリップ秒数
+IMAGE_CLIP_DURATION = 3
+
+# 480p スケールフィルター（アスペクト比を保ちつつパディング）
+SCALE_FILTER = (
+    "scale=854:480:force_original_aspect_ratio=decrease,"
+    "pad=854:480:(ow-iw)/2:(oh-ih)/2"
+)
+
+# タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
+TITLE_BG_COLOR = "0x1a2a4a"
+TITLE_DURATION = 3
+TITLE_FONT = os.getenv(
+    "TITLE_FONT",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+)
+
+
+# ---------------------------------------------------------------------------
+# GCS ヘルパー
+# ---------------------------------------------------------------------------
+
+
+def _gcs_client() -> storage.Client:
+    return storage.Client()
+
+
+def _parse_gcs_path(gcs_path: str):
+    """gs://bucket/path/to/file → (bucket_name, blob_name)"""
+    if not gcs_path.startswith("gs://"):
+        raise ValueError(f"GCS パスが不正: {gcs_path}")
+    parts = gcs_path[5:].split("/", 1)
+    bucket = parts[0]
+    blob = parts[1] if len(parts) > 1 else ""
+    return bucket, blob
+
+
+def _download_from_gcs(gcs_path: str, local_path: str) -> None:
+    bucket_name, blob_name = _parse_gcs_path(gcs_path)
+    client = _gcs_client()
+    bucket = client.bucket(bucket_name)
+    blob = bucket.blob(blob_name)
+    blob.download_to_filename(local_path)
+    logger.info("Downloaded %s → %s", gcs_path, local_path)
+
+
+def _upload_to_gcs(local_path: str, dest_blob_name: str) -> str:
+    """アップロードして gs://bucket/dest_blob_name を返す"""
+    client = _gcs_client()
+    bucket = client.bucket(GCS_BUCKET)
+    blob = bucket.blob(dest_blob_name)
+    blob.upload_from_filename(local_path)
+    gcs_path = f"gs://{GCS_BUCKET}/{dest_blob_name}"
+    logger.info("Uploaded %s → %s", local_path, gcs_path)
+    return gcs_path
+
+
+# ---------------------------------------------------------------------------
+# ffmpeg ヘルパー
+# ---------------------------------------------------------------------------
+
+
+def _run_ffmpeg(args: List[str]) -> None:
+    cmd = ["ffmpeg", "-y", *args]
+    logger.debug("ffmpeg cmd: %s", " ".join(cmd))
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"ffmpeg エラー:\n{result.stderr[-2000:]}")
+
+
+def _is_image(path: str) -> bool:
+    return Path(path).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+def _to_clip(src: str, dst: str) -> None:
+    """画像 → 3 秒 MP4、動画 → 480p MP4 に変換"""
+    if _is_image(src):
+        _run_ffmpeg([
+            "-loop", "1",
+            "-i", src,
+            "-t", str(IMAGE_CLIP_DURATION),
+            "-vf", SCALE_FILTER,
+            "-c:v", "libx264",
+            "-c:a", "aac",
+            "-pix_fmt", "yuv420p",
+            dst,
+        ])
+    else:
+        _run_ffmpeg([
+            "-i", src,
+            "-vf", SCALE_FILTER,
+            "-c:v", "libx264",
+            "-c:a", "aac",
+            "-preset", "fast",
+            dst,
+        ])
+
+
+def _concat_clips(clip_paths: List[str], output: str) -> None:
+    """複数クリップを順番に結合（concat demuxer 使用）"""
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
+        list_file = f.name
+        for p in clip_paths:
+            f.write(f"file '{p}'\n")
+    try:
+        _run_ffmpeg([
+            "-f", "concat",
+            "-safe", "0",
+            "-i", list_file,
+            "-c", "copy",
+            output,
+        ])
+    finally:
+        os.unlink(list_file)
+
+
+def _add_bgm(video: str, bgm: str, output: str) -> None:
+    """BGM を動画に重ねる（BGM は動画長に合わせてループ or トリム）"""
+    _run_ffmpeg([
+        "-i", video,
+        "-stream_loop", "-1",
+        "-i", bgm,
+        "-map", "0:v:0",
+        "-map", "1:a:0",
+        "-c:v", "copy",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-shortest",
+        output,
+    ])
+
+
+def _make_title_clip(title: str, dst: str) -> None:
+    """濃紺背景に活動名を表示する 3 秒タイトルクリップを生成"""
+    # drawtext のエスケープ（コロン・バックスラッシュ・シングルクォート）
+    escaped = title.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
+    _run_ffmpeg([
+        "-f", "lavfi",
+        "-i", f"color=c={TITLE_BG_COLOR}:size=854x480:rate=25",
+        "-t", str(TITLE_DURATION),
+        "-vf", (
+            f"drawtext=fontfile={TITLE_FONT}:"
+            f"text='{escaped}':"
+            "fontcolor=white:"
+            "fontsize=48:"
+            "x=(w-text_w)/2:"
+            "y=(h-text_h)/2"
+        ),
+        "-c:v", "libx264",
+        "-c:a", "aac",
+        "-pix_fmt", "yuv420p",
+        dst,
+    ])
+
+
+def _get_bgm_path(bgm_type: BgmTypeEnum) -> Optional[str]:
+    if bgm_type == BgmTypeEnum.none:
+        return None
+    path = BGM_DIR / f"{bgm_type.value}.mp3"
+    if not path.exists():
+        logger.warning("BGM ファイルが見つかりません: %s", path)
+        return None
+    return str(path)
+
+
+# ---------------------------------------------------------------------------
+# ショート動画生成
+# ---------------------------------------------------------------------------
+
+
+def generate_short_video(record_id: str, db: Session) -> None:
+    """
+    1 件の体験記録からショート動画を生成して GCS に保存する。
+    ShortVideo レコードのステータスを更新する。
+    """
+    # ShortVideo レコードを取得または作成
+    short_video = db.query(ShortVideo).filter(ShortVideo.record_id == record_id).first()
+    if short_video is None:
+        short_video = ShortVideo(
+            record_id=record_id,
+            status=VideoStatusEnum.processing,
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
+        )
+        db.add(short_video)
+        db.flush()
+    else:
+        short_video.status = VideoStatusEnum.processing
+        short_video.error_message = None
+        short_video.updated_at = datetime.now()
+    db.commit()
+
+    try:
+        record = db.query(Record).filter(Record.record_id == record_id).first()
+        if record is None:
+            raise ValueError(f"Record {record_id} が見つかりません")
+
+        # メディアを before → process → after の順で取得
+        ORDER = [MediaTypeEnum.before, MediaTypeEnum.process, MediaTypeEnum.after]
+        media_list = db.query(Media).filter(Media.record_id == record_id).all()
+        media_list.sort(
+            key=lambda m: (ORDER.index(m.media_type), m.created_at or datetime.min)
+        )
+
+        if not media_list:
+            raise ValueError("メディアが 1 件もありません")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # タイトルクリップを先頭に追加
+            title_clip = os.path.join(tmpdir, "title.mp4")
+            _make_title_clip(record.activity_name or "活動記録", title_clip)
+            clip_paths: List[str] = [title_clip]
+
+            for i, media in enumerate(media_list):
+                ext = Path(media.gcs_path).suffix or ".mp4"
+                raw = os.path.join(tmpdir, f"raw_{i}{ext}")
+                clip = os.path.join(tmpdir, f"clip_{i}.mp4")
+                _download_from_gcs(media.gcs_path, raw)
+                _to_clip(raw, clip)
+                clip_paths.append(clip)
+
+            # クリップ結合
+            concat_path = os.path.join(tmpdir, "concat.mp4")
+            _concat_clips(clip_paths, concat_path)
+
+            # BGM 付与
+            bgm_path = _get_bgm_path(record.bgm_type)
+            if bgm_path:
+                final_path = os.path.join(tmpdir, "final.mp4")
+                _add_bgm(concat_path, bgm_path, final_path)
+            else:
+                final_path = concat_path
+
+            # GCS アップロード
+            dest = f"short_videos/{record_id}/{uuid.uuid4()}.mp4"
+            gcs_path = _upload_to_gcs(final_path, dest)
+
+        short_video.gcs_path = gcs_path
+        short_video.status = VideoStatusEnum.done
+        short_video.updated_at = datetime.now()
+        db.commit()
+        logger.info("ショート動画生成完了: record_id=%s gcs=%s", record_id, gcs_path)
+
+    except Exception as e:
+        logger.exception("ショート動画生成失敗: record_id=%s", record_id)
+        short_video.status = VideoStatusEnum.failed
+        short_video.error_message = str(e)
+        short_video.updated_at = datetime.now()
+        db.commit()
+        raise
+
