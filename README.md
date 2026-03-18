@@ -19,12 +19,31 @@ cp frontend/.env.example frontend/.env.local
 
 `.env` を開き、以下を設定する。
 
-| 変数名                                     | 説明                                           |
-| ------------------------------------------ | ---------------------------------------------- |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_KEY`    | Supabase プロジェクト URL と service role key  |
-| `VERTEX_AI_PROJECT` / `VERTEX_AI_LOCATION` | GCP プロジェクト ID とリージョン               |
-| `GCS_BUCKET`                               | GCS バケット名                                 |
-| `GOOGLE_APPLICATION_CREDENTIALS`           | サービスアカウント鍵 JSON のパス（必要な場合） |
+| 変数名                                     | 説明                                          |
+| ------------------------------------------ | --------------------------------------------- |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_KEY`    | Supabase プロジェクト URL と service role key |
+| `VERTEX_AI_PROJECT` / `VERTEX_AI_LOCATION` | GCP プロジェクト ID とリージョン              |
+| `GCS_BUCKET`                               | GCS バケット名                                |
+| `GOOGLE_APPLICATION_CREDENTIALS`           | `/run/secrets/gcp-sa.json`（変更不要）        |
+
+### 1-b. GCP サービスアカウント鍵を配置
+
+> **このJSONファイルはGitに含まれていません。**
+> このコマンドはこのプロジェクトのルートディレクトリで実行して大丈夫です。
+
+```bash
+# 保存先フォルダを作成（プロジェクト外のホームディレクトリに置く）
+mkdir -p ~/.gcp
+
+# もらったJSONファイルを配置
+mv ~/Downloads/sanjo-hackathon-xxxxxxxxxx.json ~/.gcp/sanjo-service-account.json
+
+# 自分以外は読めないよう権限を制限
+chmod 600 ~/.gcp/sanjo-service-account.json
+```
+
+`~/.gcp/` はプロジェクトフォルダの **外** にある隠しフォルダです。Gitには含まれません。
+Dockerが起動するとこのファイルをコンテナ内の `/run/secrets/gcp-sa.json` として読み込みます。
 
 ### 2. ローカルに依存関係をインストール（VSCode の型補完用）
 

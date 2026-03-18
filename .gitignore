@@ -37,13 +37,23 @@ tmp/
 temp/
 
 # GCP 認証（絶対にコミットしない）
+# ※ !service-account.json のような除外例外を追加しないこと
+# ※ サービスアカウント鍵は ~/.gcp/ に置き、コンテナへは :ro マウントで渡すこと
 *.json
 !package.json
+!package-lock.json
 !tsconfig*.json
 !jsconfig*.json
 
 # Docker ローカル上書き
 docker-compose.override.yml
+
+# gcloud CLI（インストールファイル）
+google-cloud-sdk/
+google-cloud-cli*.tar.gz
+
+# Claude Code
+.claude/
 
 # その他
 CLAUDE.md
