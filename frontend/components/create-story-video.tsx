@@ -1,0 +1,126 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+
+interface CreateStoryVideoProps {
+  onBack: () => void;
+  onComplete: (videoId: string) => void;
+}
+
+const yearOptions = ["2024年度", "2025年度"];
+
+export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) {
+  const [selectedYear, setSelectedYear] = useState(yearOptions[0]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const handleCreate = () => {
+    setIsGenerating(true);
+    setProgress(0);
+
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            setIsGenerating(false);
+            // 選択された年度に対応する動画IDへ遷移
+            const videoId = selectedYear === "2024年度" ? "1" : "2";
+            onComplete(videoId);
+          }, 500);
+          return 100;
+        }
+        return prev + Math.random() * 15;
+      });
+    }, 300);
+  };
+
+  if (isGenerating) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center p-8">
+        <div className="flex w-full max-w-md flex-col items-center gap-6">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+          <div className="text-center">
+            <h3 className="text-xl font-bold text-foreground">{"AIが動画を編集中..."}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {"体験をまとめた動画を作成しています"}
+            </p>
+          </div>
+          <div className="w-full">
+            <Progress value={Math.min(progress, 100)} className="h-3" />
+            <p className="mt-2 text-center text-sm font-semibold text-primary">
+              {Math.min(Math.round(progress), 100)}%
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 pb-12 lg:p-8">
+      <button
+        onClick={onBack}
+        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        {"戻る"}
+      </button>
+
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-foreground">{"新しいものがたり動画を作る"}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {"今年度の成長をダイジェストで見てみよう！"}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-8">
+          {/* 年度選択 */}
+          <div>
+            <label htmlFor="year-select" className="mb-3 block text-sm font-bold text-foreground">
+              {"年度を選択"}
+            </label>
+            <div className="relative">
+              <select
+                id="year-select"
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none"
+              >
+                {yearOptions.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* 作成ボタン */}
+          <button
+            onClick={handleCreate}
+            className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98]"
+          >
+            {"ものがたり動画を作る"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
