@@ -73,6 +73,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [impression, setImpression] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [previewImages, setPreviewImages] = useState<Record<UploadSlot, string | null>>({
@@ -127,6 +128,18 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
   };
 
   const handleSave = () => {
+    const missing: string[] = [];
+    if (!title.trim()) missing.push("活動名を入力してください。");
+    if (!date) missing.push("日付を入力してください。");
+    if (!activityLocation) missing.push("活動場所を選んでください。");
+    if (selectedSkills.length === 0) missing.push("わざを1つ以上選んでください。");
+
+    if (missing.length > 0) {
+      setFormError(missing[0]);
+      return;
+    }
+
+    setFormError(null);
     setIsSaving(true);
     setSaveProgress(0);
     const interval = setInterval(() => {
@@ -179,6 +192,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       </button>
 
       <div className="mx-auto max-w-2xl">
+        {formError && (
+          <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive">
+            {formError}
+          </div>
+        )}
         {/* ⑩ タイトル・ステップ表記 */}
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-foreground">{"新しい体験を記録する"}</h2>
@@ -253,7 +271,10 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
               id="date"
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                if (formError) setFormError(null);
+              }}
               className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground transition-colors focus:border-primary focus:outline-none"
             />
           </div>
@@ -269,7 +290,10 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 type="text"
                 maxLength={15}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (formError) setFormError(null);
+                }}
                 placeholder="例：和釘づくり"
                 className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
               />
@@ -286,7 +310,10 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
               {(["学校", "地域", "家庭"] as ActivityLocation[]).map((loc) => (
                 <button
                   key={loc}
-                  onClick={() => setActivityLocation(loc)}
+                  onClick={() => {
+                    setActivityLocation(loc);
+                    if (formError) setFormError(null);
+                  }}
                   className={`flex flex-1 min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition-all ${
                     activityLocation === loc
                       ? "border-primary bg-primary text-primary-foreground"
@@ -311,7 +338,10 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 return (
                   <button
                     key={skill.id}
-                    onClick={() => toggleSkill(skill.label)}
+                    onClick={() => {
+                      toggleSkill(skill.label);
+                      if (formError) setFormError(null);
+                    }}
                     className={`relative flex min-h-[80px] flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-sm font-bold transition-all ${
                       isSelected
                         ? `border-${skill.color} bg-${skill.color}/10 text-${skill.color}`
