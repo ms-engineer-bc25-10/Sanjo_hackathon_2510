@@ -52,5 +52,8 @@ docker-compose.override.yml
 google-cloud-sdk/
 google-cloud-cli*.tar.gz
 
+# Claude Code
+.claude/
+
 # その他
 CLAUDE.md
