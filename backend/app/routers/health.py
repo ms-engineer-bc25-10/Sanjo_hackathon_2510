@@ -24,7 +24,10 @@ def supabase_health() -> Dict[str, Any]:
     url = os.getenv("SUPABASE_URL")
     key = os.getenv("SUPABASE_SERVICE_KEY")
     if not url or not key:
-        return {"status": "error", "error": "SUPABASE_URL / SUPABASE_SERVICE_KEY が設定されていません"}
+        return {
+            "status": "error",
+            "error": "SUPABASE_URL / SUPABASE_SERVICE_KEY が設定されていません",
+        }
     client = create_client(url, key)
     try:
         result = client.table("healthcheck").select("*").limit(1).execute()
@@ -41,6 +44,10 @@ def gcs_health() -> Dict[str, Any]:
     try:
         client = storage.Client()
         blobs = list(client.list_blobs(bucket_name, max_results=1))
-        return {"status": "ok", "bucket": bucket_name, "object_count_sample": len(blobs)}
+        return {
+            "status": "ok",
+            "bucket": bucket_name,
+            "object_count_sample": len(blobs),
+        }
     except Exception as e:  # noqa: BLE001
         return {"status": "error", "error": str(e)}
