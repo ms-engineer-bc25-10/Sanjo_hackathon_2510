@@ -1,0 +1,14 @@
+# テスト用メディアファイル（容量が大きいためGit管理外）
+tests/fixtures/*.mp4
+tests/fixtures/*.jpg
+tests/fixtures/*.jpeg
+tests/fixtures/*.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 環境変数
+.env
