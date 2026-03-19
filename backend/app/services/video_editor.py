@@ -66,13 +66,19 @@ def _gcs_client() -> storage.Client:
 
 
 def _parse_gcs_path(gcs_path: str):
-    """gs://bucket/path/to/file → (bucket_name, blob_name)"""
-    if not gcs_path.startswith("gs://"):
-        raise ValueError(f"GCS パスが不正: {gcs_path}")
-    parts = gcs_path[5:].split("/", 1)
-    bucket = parts[0]
-    blob = parts[1] if len(parts) > 1 else ""
-    return bucket, blob
+    """gs://bucket/path/to/file または https://storage.googleapis.com/bucket/path → (bucket_name, blob_name)"""
+    if gcs_path.startswith("gs://"):
+        parts = gcs_path[5:].split("/", 1)
+        bucket = parts[0]
+        blob = parts[1] if len(parts) > 1 else ""
+        return bucket, blob
+    if gcs_path.startswith("https://storage.googleapis.com/"):
+        path = gcs_path[len("https://storage.googleapis.com/"):]
+        parts = path.split("/", 1)
+        bucket = parts[0]
+        blob = parts[1] if len(parts) > 1 else ""
+        return bucket, blob
+    raise ValueError(f"GCS パスが不正: {gcs_path}")
 
 
 def _download_from_gcs(gcs_path: str, local_path: str) -> None:
