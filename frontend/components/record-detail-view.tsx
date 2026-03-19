@@ -68,7 +68,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
   }, [record.record_id, videoStatus]);
 
   return (
-    <div className="flex h-screen flex-col gap-3 bg-background px-4 py-3">
+    <div className="flex flex-col gap-3 bg-background px-4 py-3 min-h-screen overflow-y-auto">
       {/* 戻るボタン & 編集ボタン */}
       <div className="flex items-center justify-between">
         <button
@@ -100,17 +100,17 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       </div>
 
       {/* ショート動画 */}
-      <div className="flex justify-center">
+      <div>
         {videoUrl && videoStatus === "done" ? (
           <video
             src={videoUrl}
             controls
-            className="max-h-[38vh] w-auto rounded-2xl border-2 border-border bg-black shadow-sm"
+            className="w-full h-auto rounded-2xl border-2 border-border bg-black shadow-sm"
           />
         ) : (
           <div
             className="relative overflow-hidden rounded-2xl border-2 border-border shadow-sm"
-            style={{ height: "38vh", aspectRatio: "9/16" }}
+            style={{ aspectRatio: "16/9" }}
           >
             <div className="flex h-full w-full items-center justify-center bg-primary/5">
               <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
