@@ -1,8 +1,11 @@
 import sys
+
 sys.path.insert(0, "/app")
 
-from app.services.video_editor import _make_title_clip, _to_clip, _concat_clips
-import tempfile, os
+import os
+import tempfile
+
+from app.services.video_editor import _concat_clips, _make_title_clip
 
 with tempfile.TemporaryDirectory() as tmpdir:
     # タイトルクリップ生成テスト
@@ -17,5 +20,6 @@ with tempfile.TemporaryDirectory() as tmpdir:
 
     # コンテナ外に出力をコピー
     import shutil
+
     shutil.copy(out, "/app/test_output.mp4")
     print("→ /app/test_output.mp4 に出力しました")

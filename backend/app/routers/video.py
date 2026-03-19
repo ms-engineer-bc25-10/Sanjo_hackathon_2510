@@ -57,7 +57,9 @@ def get_short_video(record_id: str, db: Session = Depends(get_db)):
 
     short_video = db.query(ShortVideo).filter(ShortVideo.record_id == record_id).first()
     if not short_video:
-        raise HTTPException(status_code=404, detail="ショート動画がまだ作成されていません")
+        raise HTTPException(
+            status_code=404, detail="ショート動画がまだ作成されていません"
+        )
 
     return ShortVideoResponse(
         status=short_video.status,

@@ -42,7 +42,7 @@ GCS_BUCKET = os.getenv("GCS_BUCKET", "")
 # 画像を動画化する際のクリップ秒数
 IMAGE_CLIP_DURATION = 3
 
-# 縦型ショート動画用スケールフィルター（9:16、480x854、アスペクト比を保ちつつパディング）
+# 縦型ショート動画スケールフィルター（9:16 / 480x854 / アスペクト比保持パディング）
 SCALE_FILTER = (
     "scale=480:854:force_original_aspect_ratio=decrease,"
     "pad=480:854:(ow-iw)/2:(oh-ih)/2"
@@ -67,14 +67,16 @@ def _gcs_client() -> storage.Client:
 
 
 def _parse_gcs_path(gcs_path: str):
-    """gs://bucket/path/to/file または https://storage.googleapis.com/bucket/path → (bucket_name, blob_name)"""
+    """GCS パスを (bucket_name, blob_name) に分解する。
+    gs://bucket/... または https://storage.googleapis.com/bucket/... 形式に対応。
+    """
     if gcs_path.startswith("gs://"):
         parts = gcs_path[5:].split("/", 1)
         bucket = parts[0]
         blob = parts[1] if len(parts) > 1 else ""
         return bucket, blob
     if gcs_path.startswith("https://storage.googleapis.com/"):
-        path = gcs_path[len("https://storage.googleapis.com/"):]
+        path = gcs_path[len("https://storage.googleapis.com/") :]
         parts = path.split("/", 1)
         bucket = parts[0]
         blob = parts[1] if len(parts) > 1 else ""
@@ -120,30 +122,47 @@ def _is_image(path: str) -> bool:
     return Path(path).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 
-def _to_clip(src: str, dst: str, max_duration: Optional[float] = None) -> None:
-    """画像 → 3 秒 MP4、動画 → 480p MP4 に変換（max_duration で秒数上限を指定可能）"""
-    if _is_image(src):
-        _run_ffmpeg([
-            "-loop", "1",
-            "-i", src,
-            "-t", str(IMAGE_CLIP_DURATION),
-            "-vf", SCALE_FILTER,
-            "-c:v", "libx264",
-            "-c:a", "aac",
-            "-pix_fmt", "yuv420p",
-            dst,
-        ])
+def _to_clip(
+    src: str, dst: str, max_duration: Optional[float] = None, force_image: bool = False
+) -> None:
+    if force_image or _is_image(src):  # ← force_image を追加
+        _run_ffmpeg(
+            [
+                "-loop",
+                "1",
+                "-i",
+                src,
+                "-t",
+                str(IMAGE_CLIP_DURATION),
+                "-vf",
+                SCALE_FILTER,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+                "-pix_fmt",
+                "yuv420p",
+                dst,
+            ]
+        )
     else:
         duration_args = ["-t", str(max_duration)] if max_duration is not None else []
-        _run_ffmpeg([
-            "-i", src,
-            *duration_args,
-            "-vf", SCALE_FILTER,
-            "-c:v", "libx264",
-            "-c:a", "aac",
-            "-preset", "fast",
-            dst,
-        ])
+        _run_ffmpeg(
+            [
+                "-i",
+                src,
+                *duration_args,
+                "-vf",
+                SCALE_FILTER,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+                "-preset",
+                "fast",
+                dst,
+            ]
+        )
 
 
 def _concat_clips(clip_paths: List[str], output: str) -> None:
@@ -153,24 +172,40 @@ def _concat_clips(clip_paths: List[str], output: str) -> None:
         for p in clip_paths:
             f.write(f"file '{p}'\n")
     try:
-        _run_ffmpeg([
-            "-f", "concat",
-            "-safe", "0",
-            "-i", list_file,
-            "-c", "copy",
-            output,
-        ])
+        _run_ffmpeg(
+            [
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                list_file,
+                "-c",
+                "copy",
+                output,
+            ]
+        )
     finally:
         os.unlink(list_file)
 
 
 def _has_audio_stream(video: str) -> bool:
     """動画ファイルに音声ストリームが含まれるか確認する"""
-    import subprocess
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a",
-         "-show_entries", "stream=codec_type", "-of", "csv=p=0", video],
-        capture_output=True, text=True,
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=codec_type",
+            "-of",
+            "csv=p=0",
+            video,
+        ],
+        capture_output=True,
+        text=True,
     )
     return bool(result.stdout.strip())
 
@@ -178,58 +213,87 @@ def _has_audio_stream(video: str) -> bool:
 def _add_bgm(video: str, bgm: str, output: str) -> None:
     """元音声 + BGM（小音量）をミックスして動画に重ねる。元音声がない場合はBGMのみ"""
     if _has_audio_stream(video):
-        _run_ffmpeg([
-            "-i", video,
-            "-stream_loop", "-1",
-            "-i", bgm,
-            "-filter_complex",
-            "[0:a]volume=1.0[va];[1:a]volume=0.15[bgma];[va][bgma]amix=inputs=2:duration=first[aout]",
-            "-map", "0:v:0",
-            "-map", "[aout]",
-            "-c:v", "copy",
-            "-c:a", "aac",
-            "-b:a", "128k",
-            "-shortest",
-            output,
-        ])
+        _run_ffmpeg(
+            [
+                "-i",
+                video,
+                "-stream_loop",
+                "-1",
+                "-i",
+                bgm,
+                "-filter_complex",
+                "[0:a]volume=1.0[va];[1:a]volume=0.15[bgma];[va][bgma]amix=inputs=2:duration=first[aout]",
+                "-map",
+                "0:v:0",
+                "-map",
+                "[aout]",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "128k",
+                "-shortest",
+                output,
+            ]
+        )
     else:
-        _run_ffmpeg([
-            "-i", video,
-            "-stream_loop", "-1",
-            "-i", bgm,
-            "-filter_complex",
-            "[1:a]volume=0.15[aout]",
-            "-map", "0:v:0",
-            "-map", "[aout]",
-            "-c:v", "copy",
-            "-c:a", "aac",
-            "-b:a", "128k",
-            "-shortest",
-            output,
-        ])
+        _run_ffmpeg(
+            [
+                "-i",
+                video,
+                "-stream_loop",
+                "-1",
+                "-i",
+                bgm,
+                "-filter_complex",
+                "[1:a]volume=0.15[aout]",
+                "-map",
+                "0:v:0",
+                "-map",
+                "[aout]",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "128k",
+                "-shortest",
+                output,
+            ]
+        )
 
 
 def _make_title_clip(title: str, dst: str) -> None:
     """濃紺背景に活動名を表示する 3 秒タイトルクリップを生成"""
     # drawtext のエスケープ（コロン・バックスラッシュ・シングルクォート）
     escaped = title.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
-    _run_ffmpeg([
-        "-f", "lavfi",
-        "-i", f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
-        "-t", str(TITLE_DURATION),
-        "-vf", (
-            f"drawtext=fontfile={TITLE_FONT}:"
-            f"text='{escaped}':"
-            "fontcolor=white:"
-            "fontsize=48:"
-            "x=(w-text_w)/2:"
-            "y=(h-text_h)/2"
-        ),
-        "-c:v", "libx264",
-        "-c:a", "aac",
-        "-pix_fmt", "yuv420p",
-        dst,
-    ])
+    _run_ffmpeg(
+        [
+            "-f",
+            "lavfi",
+            "-i",
+            f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+            "-t",
+            str(TITLE_DURATION),
+            "-vf",
+            (
+                f"drawtext=fontfile={TITLE_FONT}:"
+                f"text='{escaped}':"
+                "fontcolor=white:"
+                "fontsize=48:"
+                "x=(w-text_w)/2:"
+                "y=(h-text_h)/2"
+            ),
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "-pix_fmt",
+            "yuv420p",
+            dst,
+        ]
+    )
 
 
 def _get_bgm_path(bgm_type: BgmTypeEnum) -> Optional[str]:
@@ -300,19 +364,29 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
             clip_paths: List[str] = [title_clip]
 
             for i, media in enumerate(media_list):
-                ext = Path(media.gcs_path).suffix or ".mp4"
+                # ① media_type で拡張子を決定（GCSパスの拡張子に依存しない）
+                if media.media_type == MediaTypeEnum.process:
+                    ext = ".mp4"
+                else:
+                    ext = ".jpg"  # before / after は画像として扱う
+
                 raw = os.path.join(tmpdir, f"raw_{i}{ext}")
                 clip = os.path.join(tmpdir, f"clip_{i}.mp4")
                 _download_from_gcs(media.gcs_path, raw)
-                # タイムライン: title(3s) + before(3s) + process(10s) + after(3s)
-                # → after が 17〜19 秒目に表示されるよう各セクションを上限付きに
+
                 if media.media_type == MediaTypeEnum.process:
                     max_dur = 10.0
                 elif media.media_type == MediaTypeEnum.before:
                     max_dur = 3.0
                 else:
                     max_dur = None
-                _to_clip(raw, clip, max_duration=max_dur)
+
+                # ② force_image を渡して画像/動画の判定をDBのmedia_typeに基づかせる
+                force_image = media.media_type in (
+                    MediaTypeEnum.before,
+                    MediaTypeEnum.after,
+                )
+                _to_clip(raw, clip, max_duration=max_dur, force_image=force_image)
                 clip_paths.append(clip)
 
             # クリップ結合
@@ -344,4 +418,3 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
         short_video.updated_at = datetime.now()
         db.commit()
         raise
-
