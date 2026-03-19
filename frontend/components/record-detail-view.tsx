@@ -149,6 +149,12 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             <p className="text-sm leading-relaxed text-card-foreground/80">{record.reflection}</p>
           </div>
         )}
+
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="mb-1 text-sm font-bold text-yellow-800">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
+        </div>
       </div>
     </div>
   );

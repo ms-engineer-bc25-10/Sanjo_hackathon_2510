@@ -163,6 +163,12 @@ export function ExperienceDetail({ record, onBack, onEdit }: RecordDetailProps) 
             {record.reflection ?? ""}
           </p>
         </div>
+
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="text-sm font-bold text-yellow-800 mb-1">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
+        </div>
       </div>
     </div>
   );
