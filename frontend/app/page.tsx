@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AppHeader } from "@/components/app-header";
 import { HomeView } from "@/components/home-view";
 import { RecordDetailView } from "@/components/record-detail-view";
@@ -9,7 +9,8 @@ import { SummaryView, summaryVideos } from "@/components/summary-view";
 import { StoryVideoDetail } from "@/components/story-video-detail";
 import { CreateStoryVideo } from "@/components/create-story-video";
 import { HomeTabs } from "@/components/home-tabs";
-import { SAMPLE_RECORDS, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
+import { DEMO_USER, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
+import type { RecordSummary } from "@/lib/types";
 
 type Page = "home" | "record";
 type HomeTab = "experiences" | "summary";
@@ -20,9 +21,27 @@ export default function MonozukuriApp() {
   const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(null);
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
+  const [records, setRecords] = useState<RecordSummary[]>([]);
+
+  const fetchRecords = useCallback(async () => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    try {
+      const res = await fetch(`${apiUrl}/records?user_id=${DEMO_USER.user_id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setRecords(data);
+      }
+    } catch {
+      // ネットワークエラーは無視（オフライン時など）
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRecords();
+  }, [fetchRecords]);
 
   const selectedRecord = selectedExperienceId
-    ? SAMPLE_RECORDS.find((r) => r.record_id === selectedExperienceId)
+    ? records.find((r) => r.record_id === selectedExperienceId)
     : null;
 
   const selectedVideo = selectedVideoId
@@ -58,6 +77,7 @@ export default function MonozukuriApp() {
   const handleSaveRecord = () => {
     setCurrentPage("home");
     setActiveTab("experiences");
+    fetchRecords();
   };
 
   const renderContent = () => {
@@ -110,7 +130,7 @@ export default function MonozukuriApp() {
             <HomeTabs activeTab={activeTab} onTabChange={setActiveTab} />
             {activeTab === "experiences" ? (
               <HomeView
-                experiences={SAMPLE_RECORDS}
+                experiences={records}
                 onSelectExperience={handleSelectExperience}
                 onNewExperience={handleNewExperience}
               />
