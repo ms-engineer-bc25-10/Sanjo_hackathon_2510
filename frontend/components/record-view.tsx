@@ -123,14 +123,32 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     }
   };
 
-  const handleAdvice = () => {
+  const handleAdvice = async () => {
+    if (selectedSkills.length === 0) {
+      setAiFeedback("わざを1つ以上選んでからアドバイスをもらおう！");
+      return;
+    }
     setIsLoadingFeedback(true);
-    setTimeout(() => {
-      setAiFeedback(
-        "よく頑張りました！工夫した点がよく伝わります。次はさらに道具の使い方を意識してみよう！"
-      );
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    try {
+      const res = await fetch(`${apiBase}/records/advice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          activity_name: title || "（活動名なし）",
+          reflection: impression || "（感想なし）",
+          skills: selectedSkills,
+          tags: selectedTags,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      const data: { advice: string } = await res.json();
+      setAiFeedback(data.advice);
+    } catch {
+      setAiFeedback("アドバイスの取得に失敗しました");
+    } finally {
       setIsLoadingFeedback(false);
-    }, 1500);
+    }
   };
 
   const locationMap: Record<string, string> = {
