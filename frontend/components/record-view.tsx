@@ -19,7 +19,7 @@ import {
   Home,
   Music,
 } from "lucide-react";
-import { SKILLS, TAGS } from "@/lib/sample-data";
+import { DEMO_USER, SKILLS, TAGS } from "@/lib/sample-data";
 import { Progress } from "@/components/ui/progress";
 
 /** SKILLS を record-view 用の skillItems 形式に変換（icon, color を付与） */
@@ -81,6 +81,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     process: null,
     after: null,
   });
+  const [selectedFiles, setSelectedFiles] = useState<Record<UploadSlot, File | null>>({
+    before: null,
+    process: null,
+    after: null,
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const [activityLocation, setActivityLocation] = useState<ActivityLocation>(null);
@@ -109,6 +114,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
   const handleFileChange = (slot: UploadSlot) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setSelectedFiles((prev) => ({ ...prev, [slot]: file }));
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImages((prev) => ({ ...prev, [slot]: reader.result as string }));
@@ -127,7 +133,21 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     }, 1500);
   };
 
-  const handleSave = () => {
+  const locationMap: Record<string, string> = {
+    学校: "school",
+    地域: "local",
+    家庭: "home",
+  };
+
+  const bgmMap: Record<string, string> = {
+    なし: "none",
+    活気ある: "bgm1",
+    集中: "bgm2",
+    伝統的: "bgm3",
+    達成感: "bgm4",
+  };
+
+  const handleSave = async () => {
     const missing: string[] = [];
     if (!title.trim()) missing.push("活動名を入力してください。");
     if (!date) missing.push("日付を入力してください。");
@@ -141,20 +161,81 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
     setFormError(null);
     setIsSaving(true);
-    setSaveProgress(0);
-    const interval = setInterval(() => {
-      setSaveProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsSaving(false);
-            onSave();
-          }, 500);
-          return 100;
-        }
-        return prev + Math.random() * 15;
+    setSaveProgress(10);
+
+    const skillIds = selectedSkills
+      .map((name) => SKILLS.find((s) => s.skill_name === name)?.skill_id)
+      .filter((id): id is number => id !== undefined);
+
+    const tagIds = selectedTags
+      .map((name) => TAGS.find((t) => t.tag_name === name)?.tag_id)
+      .filter((id): id is number => id !== undefined);
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+    try {
+      // 1. 体験記録を作成
+      const recordRes = await fetch(`${apiUrl}/records`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: DEMO_USER.user_id,
+          activity_date: date,
+          location: locationMap[activityLocation!],
+          activity_name: title,
+          reflection: impression || null,
+          bgm_type: bgmMap[selectedBgm],
+          skill_ids: skillIds,
+          tag_ids: tagIds,
+        }),
       });
-    }, 300);
+      if (!recordRes.ok) throw new Error("記録の保存に失敗しました");
+      const { record_id } = await recordRes.json();
+      setSaveProgress(30);
+
+      // 2. メディアファイルをアップロード
+      for (const slot of ["before", "process", "after"] as UploadSlot[]) {
+        const file = selectedFiles[slot];
+        if (!file) continue;
+        const formData = new FormData();
+        formData.append("media_type", slot);
+        formData.append("file", file);
+        const mediaRes = await fetch(`${apiUrl}/records/${record_id}/media`, {
+          method: "POST",
+          body: formData,
+        });
+        if (!mediaRes.ok) throw new Error(`ファイルのアップロードに失敗しました（${slot}）`);
+      }
+      setSaveProgress(50);
+
+      // 3. ショート動画生成をキック
+      const videoRes = await fetch(`${apiUrl}/records/${record_id}/short-video/generate`, {
+        method: "POST",
+      });
+      if (!videoRes.ok) throw new Error("動画生成のリクエストに失敗しました");
+      setSaveProgress(60);
+
+      // 4. 動画生成完了をポーリング（最大3分）
+      let progress = 60;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const statusRes = await fetch(`${apiUrl}/records/${record_id}/short-video`);
+        if (!statusRes.ok) break;
+        const { status } = await statusRes.json();
+        progress = Math.min(progress + 5, 95);
+        setSaveProgress(progress);
+        if (status === "done" || status === "failed") break;
+      }
+
+      setSaveProgress(100);
+      setTimeout(() => {
+        setIsSaving(false);
+        onSave();
+      }, 500);
+    } catch (e) {
+      setIsSaving(false);
+      setFormError(e instanceof Error ? e.message : "エラーが発生しました");
+    }
   };
 
   if (isSaving) {
