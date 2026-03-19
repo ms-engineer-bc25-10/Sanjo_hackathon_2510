@@ -172,6 +172,40 @@ Get-Content .env | Select-String "GCP_KEY_PATH"
 
 ---
 
+### `sanjo-service-account.json` がフォルダになってしまっている
+
+**原因**: JSONファイルを配置する**前に** `docker compose up` を実行すると、Docker が `GCP_KEY_PATH` のパスに自動でディレクトリ（フォルダ）を作成してしまう。その結果、コンテナ内の `/run/secrets/gcp-sa.json` がファイルではなくディレクトリとしてマウントされ、GCS認証に失敗する。
+
+**確認方法**:
+
+```powershell
+# Mode が "d-----" (ディレクトリ) になっていたらこのケース
+Get-Item "$env:USERPROFILE\.gcp\sanjo-service-account.json" | Select-Object Mode, Name
+```
+
+**対処**:
+
+```powershell
+# 1. Docker を停止する
+docker compose down
+
+# 2. 誤って作られたフォルダを削除する
+Remove-Item -Recurse -Force "$env:USERPROFILE\.gcp\sanjo-service-account.json"
+
+# 3. JSONファイルを正しく配置する
+Move-Item "$env:USERPROFILE\Downloads\sanjo-hackathon-*.json" "$env:USERPROFILE\.gcp\sanjo-service-account.json"
+
+# 4. ファイルであることを確認する（Mode が "-a----" ならOK）
+Get-Item "$env:USERPROFILE\.gcp\sanjo-service-account.json" | Select-Object Mode, Name
+
+# 5. 再度起動する
+docker compose up --build
+```
+
+> **ポイント**: `docker compose up` は必ず JSON ファイルを配置してから実行すること。
+
+---
+
 ### Docker Desktop が WSL2 バックエンドを使っている場合
 
 WSL2 バックエンド使用時、Windowsパスの扱いが異なる場合があります。
