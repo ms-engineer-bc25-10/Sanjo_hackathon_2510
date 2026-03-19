@@ -179,9 +179,15 @@ def _concat_clips(clip_paths: List[str], output: str) -> None:
                 "-safe",
                 "0",
                 "-i",
-                list_file,
-                "-c",
-                "copy",
+                list_file,       
+                "-c:v",
+                "libx264",          
+                "-c:a",
+                "aac",              
+                "-pix_fmt",
+                "yuv420p",      
+                "-preset",
+                "fast",  
                 output,
             ]
         )
@@ -264,10 +270,39 @@ def _add_bgm(video: str, bgm: str, output: str) -> None:
         )
 
 
+def _wrap_title(title: str, max_chars: int = 9) -> list:
+    """タイトルを指定文字数で折り返す（日本語対応）"""
+    lines = []
+    while len(title) > max_chars:
+        lines.append(title[:max_chars])
+        title = title[max_chars:]
+    if title:
+        lines.append(title)
+    return lines
+
+
 def _make_title_clip(title: str, dst: str) -> None:
     """濃紺背景に活動名を表示する 3 秒タイトルクリップを生成"""
-    # drawtext のエスケープ（コロン・バックスラッシュ・シングルクォート）
-    escaped = title.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
+    font_size = 48
+    line_height = font_size + 12  # 行間込みの高さ
+    lines = _wrap_title(title, max_chars=9)
+    total_height = len(lines) * line_height
+
+    # 複数行の drawtext フィルターを生成
+    drawtext_filters = []
+    for i, line in enumerate(lines):
+        escaped = line.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
+        y_expr = f"(h-{total_height})/2+{i * line_height}"
+        drawtext_filters.append(
+            f"drawtext=fontfile={TITLE_FONT}:"
+            f"text='{escaped}':"
+            f"fontcolor=white:"
+            f"fontsize={font_size}:"
+            f"x=(w-text_w)/2:"
+            f"y={y_expr}"
+        )
+
+    vf = ",".join(drawtext_filters)
     _run_ffmpeg(
         [
             "-f",
@@ -277,14 +312,7 @@ def _make_title_clip(title: str, dst: str) -> None:
             "-t",
             str(TITLE_DURATION),
             "-vf",
-            (
-                f"drawtext=fontfile={TITLE_FONT}:"
-                f"text='{escaped}':"
-                "fontcolor=white:"
-                "fontsize=48:"
-                "x=(w-text_w)/2:"
-                "y=(h-text_h)/2"
-            ),
+            vf,
             "-c:v",
             "libx264",
             "-c:a",
@@ -385,9 +413,11 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                     MediaTypeEnum.after,
                 )
                 _to_clip(raw, clip, max_duration=max_dur, force_image=force_image)
+                logger.info("クリップ生成: media_type=%s clip=%s", media.media_type, clip) 
                 clip_paths.append(clip)
 
             # クリップ結合
+            logger.info("結合するクリップ一覧: %s", clip_paths) 
             concat_path = os.path.join(tmpdir, "concat.mp4")
             _concat_clips(clip_paths, concat_path)
 
