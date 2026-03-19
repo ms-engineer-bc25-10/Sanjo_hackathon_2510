@@ -87,6 +87,8 @@ export default function MonozukuriApp() {
           : {
               record_id: selectedRecord.record_id,
               activity_name: selectedRecord.activity_name,
+              activity_date: selectedRecord.activity_date,
+              location: "school" as const,
               reflection: null as string | null,
               skills: [] as string[],
               tags: [] as string[],
