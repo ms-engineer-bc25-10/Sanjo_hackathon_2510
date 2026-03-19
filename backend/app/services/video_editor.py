@@ -23,6 +23,7 @@ from typing import List, Optional
 from google.cloud import storage
 from sqlalchemy.orm import Session
 
+from app.database import SessionLocal
 from app.models.models import (
     BgmTypeEnum,
     Media,
@@ -41,10 +42,10 @@ GCS_BUCKET = os.getenv("GCS_BUCKET", "")
 # 画像を動画化する際のクリップ秒数
 IMAGE_CLIP_DURATION = 3
 
-# 480p スケールフィルター（アスペクト比を保ちつつパディング）
+# 縦型ショート動画用スケールフィルター（9:16、480x854、アスペクト比を保ちつつパディング）
 SCALE_FILTER = (
-    "scale=854:480:force_original_aspect_ratio=decrease,"
-    "pad=854:480:(ow-iw)/2:(oh-ih)/2"
+    "scale=480:854:force_original_aspect_ratio=decrease,"
+    "pad=480:854:(ow-iw)/2:(oh-ih)/2"
 )
 
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
@@ -214,7 +215,7 @@ def _make_title_clip(title: str, dst: str) -> None:
     escaped = title.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
     _run_ffmpeg([
         "-f", "lavfi",
-        "-i", f"color=c={TITLE_BG_COLOR}:size=854x480:rate=25",
+        "-i", f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
         "-t", str(TITLE_DURATION),
         "-vf", (
             f"drawtext=fontfile={TITLE_FONT}:"
@@ -246,11 +247,20 @@ def _get_bgm_path(bgm_type: BgmTypeEnum) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 
-def generate_short_video(record_id: str, db: Session) -> None:
+def generate_short_video(record_id: str) -> None:
     """
     1 件の体験記録からショート動画を生成して GCS に保存する。
     ShortVideo レコードのステータスを更新する。
+    バックグラウンドタスクから呼ばれるため、独自の DB セッションを生成する。
     """
+    db: Session = SessionLocal()
+    try:
+        _generate_short_video_inner(record_id, db)
+    finally:
+        db.close()
+
+
+def _generate_short_video_inner(record_id: str, db: Session) -> None:
     # ShortVideo レコードを取得または作成
     short_video = db.query(ShortVideo).filter(ShortVideo.record_id == record_id).first()
     if short_video is None:
@@ -294,8 +304,14 @@ def generate_short_video(record_id: str, db: Session) -> None:
                 raw = os.path.join(tmpdir, f"raw_{i}{ext}")
                 clip = os.path.join(tmpdir, f"clip_{i}.mp4")
                 _download_from_gcs(media.gcs_path, raw)
-                # process 動画は最初の 10 秒のみ使用
-                max_dur = 10.0 if media.media_type == MediaTypeEnum.process else None
+                # タイムライン: title(3s) + before(3s) + process(10s) + after(3s)
+                # → after が 17〜19 秒目に表示されるよう各セクションを上限付きに
+                if media.media_type == MediaTypeEnum.process:
+                    max_dur = 10.0
+                elif media.media_type == MediaTypeEnum.before:
+                    max_dur = 3.0
+                else:
+                    max_dur = None
                 _to_clip(raw, clip, max_duration=max_dur)
                 clip_paths.append(clip)
 

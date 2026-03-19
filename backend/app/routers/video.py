@@ -39,7 +39,7 @@ def trigger_short_video(
     if short_video and short_video.status == VideoStatusEnum.processing:
         return ShortVideoGenerateResponse(status=VideoStatusEnum.processing)
 
-    background_tasks.add_task(generate_short_video, record_id, db)
+    background_tasks.add_task(generate_short_video, record_id)
     return ShortVideoGenerateResponse(status=VideoStatusEnum.processing)
 
 
