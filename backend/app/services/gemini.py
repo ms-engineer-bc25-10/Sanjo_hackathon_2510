@@ -17,7 +17,6 @@ def get_advice(
 
     model = GenerativeModel("gemini-2.5-flash")
 
-
     skills_text = ", ".join(skills) if skills else "なし"
     tags_text = ", ".join(tags) if tags else "なし"
 

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+
 from app.schemas.schemas import AdviceRequest, AdviceResponse
 from app.services.gemini import get_advice
 
