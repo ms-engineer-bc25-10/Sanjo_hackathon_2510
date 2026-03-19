@@ -91,14 +91,15 @@ def _download_from_gcs(gcs_path: str, local_path: str) -> None:
 
 
 def _upload_to_gcs(local_path: str, dest_blob_name: str) -> str:
-    """アップロードして gs://bucket/dest_blob_name を返す"""
+    """アップロードして公開 HTTP URL を返す"""
     client = _gcs_client()
     bucket = client.bucket(GCS_BUCKET)
     blob = bucket.blob(dest_blob_name)
     blob.upload_from_filename(local_path)
-    gcs_path = f"gs://{GCS_BUCKET}/{dest_blob_name}"
-    logger.info("Uploaded %s → %s", local_path, gcs_path)
-    return gcs_path
+    blob.make_public()
+    public_url = blob.public_url
+    logger.info("Uploaded %s → %s", local_path, public_url)
+    return public_url
 
 
 # ---------------------------------------------------------------------------

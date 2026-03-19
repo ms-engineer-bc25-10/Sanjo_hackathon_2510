@@ -10,7 +10,7 @@ import { StoryVideoDetail } from "@/components/story-video-detail";
 import { CreateStoryVideo } from "@/components/create-story-video";
 import { HomeTabs } from "@/components/home-tabs";
 import { DEMO_USER, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
-import type { RecordSummary } from "@/lib/types";
+import type { RecordDetail, RecordSummary } from "@/lib/types";
 
 type Page = "home" | "record";
 type HomeTab = "experiences" | "summary";
@@ -19,6 +19,7 @@ export default function MonozukuriApp() {
   const [currentPage, setCurrentPage] = useState<Page>("home");
   const [activeTab, setActiveTab] = useState<HomeTab>("experiences");
   const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(null);
+  const [selectedRecordDetail, setSelectedRecordDetail] = useState<RecordDetail | null>(null);
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
   const [records, setRecords] = useState<RecordSummary[]>([]);
@@ -48,12 +49,24 @@ export default function MonozukuriApp() {
     ? summaryVideos.find((v) => v.id === selectedVideoId)
     : null;
 
-  const handleSelectExperience = (id: string) => {
+  const handleSelectExperience = useCallback(async (id: string) => {
     setSelectedExperienceId(id);
-  };
+    setSelectedRecordDetail(null);
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    try {
+      const res = await fetch(`${apiUrl}/records/${id}`);
+      if (res.ok) {
+        const data: RecordDetail = await res.json();
+        setSelectedRecordDetail(data);
+      }
+    } catch {
+      // 取得失敗時はフォールバック表示
+    }
+  }, []);
 
   const handleBack = () => {
     setSelectedExperienceId(null);
+    setSelectedRecordDetail(null);
     setSelectedVideoId(null);
     setIsCreatingVideo(false);
   };
@@ -66,6 +79,7 @@ export default function MonozukuriApp() {
       setCurrentPage(page as Page);
     }
     setSelectedExperienceId(null);
+    setSelectedRecordDetail(null);
     setSelectedVideoId(null);
     setIsCreatingVideo(false);
   };
@@ -101,16 +115,19 @@ export default function MonozukuriApp() {
 
     // 体験詳細が選ばれている場合
     if (selectedRecord) {
-      const recordDetail =
+      const recordDetail = selectedRecordDetail ?? (
         selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
           ? SAMPLE_RECORD_DETAIL
           : {
               record_id: selectedRecord.record_id,
               activity_name: selectedRecord.activity_name,
-              reflection: null as string | null,
-              skills: [] as string[],
-              tags: [] as string[],
-            };
+              activity_date: selectedRecord.activity_date,
+              location: "school" as const,
+              reflection: null,
+              skills: [],
+              tags: [],
+            }
+      );
       return (
         <RecordDetailView
           record={recordDetail}

@@ -77,16 +77,29 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         </div>
         <h2 className="mb-6 text-2xl font-bold text-foreground">{record.activity_name}</h2>
 
-        {/* サムネイル（RecordDetail には画像がないためプレースホルダー） */}
+        {/* ショート動画 or プレースホルダー */}
         <div className="mb-8 overflow-hidden rounded-2xl border-2 border-border shadow-sm">
-          <div className="relative flex aspect-video w-full items-center justify-center bg-primary/5">
-            <BookOpen className="h-16 w-16 text-primary/30" aria-hidden />
-            <div className="absolute inset-0 flex items-center justify-center bg-foreground/5">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-card/80 shadow-lg">
-                <Play className="h-6 w-6 text-primary" />
+          {record.short_video_url && record.short_video_status === "done" ? (
+            <video
+              src={record.short_video_url}
+              controls
+              className="aspect-video w-full bg-black"
+            />
+          ) : (
+            <div className="relative flex aspect-video w-full items-center justify-center bg-primary/5">
+              <BookOpen className="h-16 w-16 text-primary/30" aria-hidden />
+              <div className="absolute inset-0 flex items-center justify-center bg-foreground/5">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-card/80 shadow-lg">
+                  <Play className="h-6 w-6 text-primary" />
+                </div>
               </div>
+              {record.short_video_status === "processing" && (
+                <div className="absolute bottom-3 left-0 right-0 text-center text-xs font-semibold text-primary">
+                  {"動画を生成中..."}
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </div>
 
         {/* サマリーカード: 使ったわざ & タグ */}
