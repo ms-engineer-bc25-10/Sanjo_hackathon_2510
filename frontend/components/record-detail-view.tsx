@@ -105,7 +105,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           <video
             src={videoUrl}
             controls
-            className="w-full h-auto rounded-2xl border-2 border-border bg-black shadow-sm"
+            className="w-full h-auto max-h-[55vh] rounded-2xl border-2 border-border bg-black shadow-sm object-contain mx-auto block"
           />
         ) : (
           <div

@@ -376,8 +376,6 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
 
                 if media.media_type == MediaTypeEnum.process:
                     max_dur = 10.0
-                elif media.media_type == MediaTypeEnum.before:
-                    max_dur = 3.0
                 else:
                     max_dur = None
 
