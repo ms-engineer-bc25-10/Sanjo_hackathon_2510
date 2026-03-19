@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { BookOpen } from "lucide-react";
 import type { RecordSummary } from "@/lib/types";
 
@@ -16,7 +17,17 @@ export function ExperienceCard({ record, onClick, priority = false }: Experience
       className="group flex flex-col overflow-hidden rounded-2xl border-2 border-border bg-card shadow-sm transition-all hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-primary/5 transition-transform duration-300 group-hover:scale-[1.02]">
-        <BookOpen className="h-12 w-12 text-primary/50" aria-hidden />
+        {record.after_image_url ? (
+          <Image
+            src={record.after_image_url}
+            alt={record.activity_name}
+            fill
+            className="object-cover"
+            priority={priority}
+          />
+        ) : (
+          <BookOpen className="h-12 w-12 text-primary/50" aria-hidden />
+        )}
       </div>
       <div className="flex flex-col gap-2 p-4">
         <time className="text-xs font-medium text-primary/70">

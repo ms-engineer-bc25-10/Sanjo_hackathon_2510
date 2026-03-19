@@ -119,8 +119,8 @@ def _is_image(path: str) -> bool:
     return Path(path).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 
-def _to_clip(src: str, dst: str) -> None:
-    """画像 → 3 秒 MP4、動画 → 480p MP4 に変換"""
+def _to_clip(src: str, dst: str, max_duration: Optional[float] = None) -> None:
+    """画像 → 3 秒 MP4、動画 → 480p MP4 に変換（max_duration で秒数上限を指定可能）"""
     if _is_image(src):
         _run_ffmpeg([
             "-loop", "1",
@@ -133,8 +133,10 @@ def _to_clip(src: str, dst: str) -> None:
             dst,
         ])
     else:
+        duration_args = ["-t", str(max_duration)] if max_duration is not None else []
         _run_ffmpeg([
             "-i", src,
+            *duration_args,
             "-vf", SCALE_FILTER,
             "-c:v", "libx264",
             "-c:a", "aac",
@@ -161,20 +163,49 @@ def _concat_clips(clip_paths: List[str], output: str) -> None:
         os.unlink(list_file)
 
 
+def _has_audio_stream(video: str) -> bool:
+    """動画ファイルに音声ストリームが含まれるか確認する"""
+    import subprocess
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a",
+         "-show_entries", "stream=codec_type", "-of", "csv=p=0", video],
+        capture_output=True, text=True,
+    )
+    return bool(result.stdout.strip())
+
+
 def _add_bgm(video: str, bgm: str, output: str) -> None:
-    """BGM を動画に重ねる（BGM は動画長に合わせてループ or トリム）"""
-    _run_ffmpeg([
-        "-i", video,
-        "-stream_loop", "-1",
-        "-i", bgm,
-        "-map", "0:v:0",
-        "-map", "1:a:0",
-        "-c:v", "copy",
-        "-c:a", "aac",
-        "-b:a", "128k",
-        "-shortest",
-        output,
-    ])
+    """元音声 + BGM（小音量）をミックスして動画に重ねる。元音声がない場合はBGMのみ"""
+    if _has_audio_stream(video):
+        _run_ffmpeg([
+            "-i", video,
+            "-stream_loop", "-1",
+            "-i", bgm,
+            "-filter_complex",
+            "[0:a]volume=1.0[va];[1:a]volume=0.15[bgma];[va][bgma]amix=inputs=2:duration=first[aout]",
+            "-map", "0:v:0",
+            "-map", "[aout]",
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-shortest",
+            output,
+        ])
+    else:
+        _run_ffmpeg([
+            "-i", video,
+            "-stream_loop", "-1",
+            "-i", bgm,
+            "-filter_complex",
+            "[1:a]volume=0.15[aout]",
+            "-map", "0:v:0",
+            "-map", "[aout]",
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-shortest",
+            output,
+        ])
 
 
 def _make_title_clip(title: str, dst: str) -> None:
@@ -263,7 +294,9 @@ def generate_short_video(record_id: str, db: Session) -> None:
                 raw = os.path.join(tmpdir, f"raw_{i}{ext}")
                 clip = os.path.join(tmpdir, f"clip_{i}.mp4")
                 _download_from_gcs(media.gcs_path, raw)
-                _to_clip(raw, clip)
+                # process 動画は最初の 10 秒のみ使用
+                max_dur = 10.0 if media.media_type == MediaTypeEnum.process else None
+                _to_clip(raw, clip, max_duration=max_dur)
                 clip_paths.append(clip)
 
             # クリップ結合
