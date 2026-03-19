@@ -62,7 +62,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         if (data.short_video_status === "done" || data.short_video_status === "failed") {
           clearInterval(timer);
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }, 3000);
     return () => clearInterval(timer);
   }, [record.record_id, videoStatus]);

@@ -115,8 +115,9 @@ export default function MonozukuriApp() {
 
     // 体験詳細が選ばれている場合
     if (selectedRecord) {
-      const recordDetail = selectedRecordDetail ?? (
-        selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
+      const recordDetail =
+        selectedRecordDetail ??
+        (selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
           ? SAMPLE_RECORD_DETAIL
           : {
               record_id: selectedRecord.record_id,
@@ -126,8 +127,7 @@ export default function MonozukuriApp() {
               reflection: null,
               skills: [],
               tags: [],
-            }
-      );
+            });
       return (
         <RecordDetailView
           record={recordDetail}

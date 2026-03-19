@@ -179,15 +179,15 @@ def _concat_clips(clip_paths: List[str], output: str) -> None:
                 "-safe",
                 "0",
                 "-i",
-                list_file,       
+                list_file,
                 "-c:v",
-                "libx264",          
+                "libx264",
                 "-c:a",
-                "aac",              
+                "aac",
                 "-pix_fmt",
-                "yuv420p",      
+                "yuv420p",
                 "-preset",
-                "fast",  
+                "fast",
                 output,
             ]
         )
@@ -413,11 +413,13 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                     MediaTypeEnum.after,
                 )
                 _to_clip(raw, clip, max_duration=max_dur, force_image=force_image)
-                logger.info("クリップ生成: media_type=%s clip=%s", media.media_type, clip) 
+                logger.info(
+                    "クリップ生成: media_type=%s clip=%s", media.media_type, clip
+                )
                 clip_paths.append(clip)
 
             # クリップ結合
-            logger.info("結合するクリップ一覧: %s", clip_paths) 
+            logger.info("結合するクリップ一覧: %s", clip_paths)
             concat_path = os.path.join(tmpdir, "concat.mp4")
             _concat_clips(clip_paths, concat_path)
 
