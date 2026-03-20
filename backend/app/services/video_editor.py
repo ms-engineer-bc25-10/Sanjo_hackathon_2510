@@ -110,10 +110,20 @@ def _upload_to_gcs(local_path: str, dest_blob_name: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _get_duration(path: str) -> float:
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", path],
+        capture_output=True, text=True,
+    )
+    return float(result.stdout.strip() or 0)
+
+
 def _run_ffmpeg(args: List[str]) -> None:
     cmd = ["ffmpeg", "-y", *args]
-    logger.debug("ffmpeg cmd: %s", " ".join(cmd))
+    logger.info("ffmpeg cmd: %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    logger.info("ffmpeg stderr:\n%s", result.stderr[-3000:])
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg エラー:\n{result.stderr[-2000:]}")
 
@@ -132,6 +142,10 @@ def _to_clip(
                 "1",
                 "-i",
                 src,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
                 "-t",
                 str(IMAGE_CLIP_DURATION),
                 "-vf",
@@ -140,26 +154,44 @@ def _to_clip(
                 "libx264",
                 "-c:a",
                 "aac",
+                "-shortest",
                 "-pix_fmt",
                 "yuv420p",
                 dst,
             ]
         )
     else:
-        duration_args = ["-t", str(max_duration)] if max_duration is not None else []
+        # filter_complex 内で trim/atrim を使うことで正確にカット
+        if max_duration is not None:
+            vf = (
+                f"[0:v]trim=duration={max_duration},setpts=PTS-STARTPTS,"
+                f"{SCALE_FILTER}[v];"
+                f"[1:a]atrim=duration={max_duration},asetpts=PTS-STARTPTS[a]"
+            )
+        else:
+            vf = f"[0:v]{SCALE_FILTER}[v];[1:a]anull[a]"
         _run_ffmpeg(
             [
                 "-i",
                 src,
-                *duration_args,
-                "-vf",
-                SCALE_FILTER,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-filter_complex",
+                vf,
+                "-map",
+                "[v]",
+                "-map",
+                "[a]",
                 "-c:v",
                 "libx264",
                 "-c:a",
                 "aac",
                 "-preset",
                 "fast",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
@@ -218,6 +250,7 @@ def _has_audio_stream(video: str) -> bool:
 
 def _add_bgm(video: str, bgm: str, output: str) -> None:
     """元音声 + BGM（小音量）をミックスして動画に重ねる。元音声がない場合はBGMのみ"""
+    video_dur = _get_duration(video)
     if _has_audio_stream(video):
         _run_ffmpeg(
             [
@@ -239,7 +272,8 @@ def _add_bgm(video: str, bgm: str, output: str) -> None:
                 "aac",
                 "-b:a",
                 "128k",
-                "-shortest",
+                "-t",
+                str(video_dur),
                 output,
             ]
         )
@@ -264,7 +298,8 @@ def _add_bgm(video: str, bgm: str, output: str) -> None:
                 "aac",
                 "-b:a",
                 "128k",
-                "-shortest",
+                "-t",
+                str(video_dur),
                 output,
             ]
         )
@@ -309,6 +344,9 @@ def _make_title_clip(title: str, dst: str) -> None:
             "lavfi",
             "-i",
             f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+            "-f",
+            "lavfi",
+            "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
             "-t",
             str(TITLE_DURATION),
             "-vf",
@@ -317,6 +355,7 @@ def _make_title_clip(title: str, dst: str) -> None:
             "libx264",
             "-c:a",
             "aac",
+            "-shortest",
             "-pix_fmt",
             "yuv420p",
             dst,
@@ -413,23 +452,28 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                     MediaTypeEnum.after,
                 )
                 _to_clip(raw, clip, max_duration=max_dur, force_image=force_image)
-                logger.info(
-                    "クリップ生成: media_type=%s clip=%s", media.media_type, clip
+                actual_dur = _get_duration(clip)
+                logger.warning(
+                    "クリップ生成: media_type=%s max_dur=%s actual_dur=%.2f",
+                    media.media_type, max_dur, actual_dur,
                 )
                 clip_paths.append(clip)
 
             # クリップ結合
-            logger.info("結合するクリップ一覧: %s", clip_paths)
             concat_path = os.path.join(tmpdir, "concat.mp4")
             _concat_clips(clip_paths, concat_path)
+            concat_dur = _get_duration(concat_path)
+            logger.warning("concat完了: 合計秒数=%.2f クリップ数=%d", concat_dur, len(clip_paths))
 
             # BGM 付与
             bgm_path = _get_bgm_path(record.bgm_type)
             if bgm_path:
                 final_path = os.path.join(tmpdir, "final.mp4")
                 _add_bgm(concat_path, bgm_path, final_path)
+                logger.warning("BGM付与後: final秒数=%.2f", _get_duration(final_path))
             else:
                 final_path = concat_path
+                logger.warning("BGMなし: final秒数=%.2f", _get_duration(final_path))
 
             # GCS アップロード
             dest = f"short_videos/{record_id}/{uuid.uuid4()}.mp4"
