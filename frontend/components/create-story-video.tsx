@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-
+import { DEMO_USER } from "@/lib/sample-data";
 interface CreateStoryVideoProps {
   onBack: () => void;
   onComplete: (videoId: string) => void;
@@ -16,25 +16,30 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const handleCreate = () => {
-    setIsGenerating(true);
-    setProgress(0);
+  const handleCreate = async () => {
+    const fiscalYear = parseInt(selectedYear.replace("年度", ""));
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsGenerating(false);
-            // 選択された年度に対応する動画IDへ遷移
-            const videoId = selectedYear === "2024年度" ? "1" : "2";
-            onComplete(videoId);
-          }, 500);
-          return 100;
-        }
-        return prev + Math.random() * 15;
+    setIsGenerating(true);
+    setProgress(10);
+
+    try {
+      const res = await fetch(`${apiUrl}/users/${DEMO_USER.user_id}/long-videos/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fiscal_year: fiscalYear }),
       });
-    }, 300);
+      if (!res.ok) throw new Error("動画生成のリクエストに失敗しました");
+      setProgress(100);
+      setTimeout(() => {
+        setIsGenerating(false);
+        onComplete("");
+      }, 500);
+    } catch (e) {
+      setIsGenerating(false);
+      setProgress(0);
+      alert(e instanceof Error ? e.message : "動画生成のリクエストに失敗しました");
+    }
   };
 
   if (isGenerating) {
