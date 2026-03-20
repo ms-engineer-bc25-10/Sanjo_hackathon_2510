@@ -96,13 +96,17 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
         {/* 動画サムネイル */}
         <div className="mb-4 overflow-hidden rounded-2xl border-2 border-border shadow-sm">
           <div className="relative aspect-video w-full">
-            <Image
-              src={video.image}
-              alt={`${video.year}年度 ${video.school_name} ${video.grade}年${video.className}組 ものがたり動画`}
-              fill
-              priority
-              className="object-cover"
-            />
+            {video.video_url ? (
+              <video src={video.video_url} controls className="h-full w-full object-cover" />
+            ) : (
+              <Image
+                src={video.image}
+                alt={`${video.year}年度 ものがたり動画`}
+                fill
+                priority
+                className="object-cover"
+              />
+            )}
             <div className="absolute inset-0 flex items-center justify-center bg-foreground/10">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-card/80 shadow-lg">
                 <Play className="h-6 w-6 text-tag-light-foreground" />
