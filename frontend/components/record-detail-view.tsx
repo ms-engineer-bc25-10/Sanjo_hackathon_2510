@@ -98,13 +98,23 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           <ArrowLeft className="h-4 w-4" />
           {"戻る"}
         </button>
-        <button
-          onClick={() => onEdit(record.record_id)}
-          className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
-        >
-          <Pencil className="h-4 w-4" />
-          {"編集"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => onEdit(record.record_id)}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
+          >
+            <Pencil className="h-4 w-4" />
+            {"編集"}
+          </button>
+          <button
+            onClick={handleRegenerate}
+            disabled={isRegenerating || videoStatus === "processing"}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin" : ""}`} />
+            {"動画を再生成"}
+          </button>
+        </div>
       </div>
 
       {/* 日付 & タイトル */}
@@ -152,21 +162,13 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             )}
           </div>
         )}
-        <div className="flex gap-2">
+        <div className="flex justify-center">
           <button
             onClick={() => setIsPortrait((v) => !v)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+            className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {isPortrait ? "横向きに変える" : "縦向きに変える"}
-          </button>
-          <button
-            onClick={handleRegenerate}
-            disabled={isRegenerating || videoStatus === "processing"}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
-            {"動画を再生成"}
           </button>
         </div>
       </div>
