@@ -285,7 +285,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="relative z-10 mt-auto flex flex-col items-center gap-4 bg-black/50 px-6 py-8 text-center">
-          <h3 className="text-xl font-bold text-yellow-300">{"しばちゃんが匠のわざを使って動画を編集しています..."}</h3>
+          <h3 className="text-xl font-bold text-yellow-300">
+            {"しばちゃんが匠のわざを使って動画を編集しています..."}
+          </h3>
           <p className="text-sm text-white/90">{"体験をまとめたショート動画を作成しています"}</p>
           <div className="w-64">
             <Progress value={Math.min(saveProgress, 100)} className="h-3" />

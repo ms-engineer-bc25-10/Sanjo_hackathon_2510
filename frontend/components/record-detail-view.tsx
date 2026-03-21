@@ -135,11 +135,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             className={`mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
             style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
-            <video
-              src={videoUrl}
-              controls
-              className="w-full h-full object-cover"
-            />
+            <video src={videoUrl} controls className="w-full h-full object-cover" />
           </div>
         ) : (
           <div
@@ -147,7 +143,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
             <div className="flex h-full w-full items-center justify-center bg-primary/5">
-              {(videoStatus === "processing" || !videoStatus) ? (
+              {videoStatus === "processing" || !videoStatus ? (
                 <div className="flex flex-col items-center gap-3">
                   <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
                   <span className="text-xs font-semibold text-primary">{"動画を生成中..."}</span>
