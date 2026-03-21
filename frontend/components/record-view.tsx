@@ -82,6 +82,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     process: null,
     after: null,
   });
+  const [previewTypes, setPreviewTypes] = useState<Record<UploadSlot, "image" | "video" | null>>({
+    before: null,
+    process: null,
+    after: null,
+  });
   const [selectedFiles, setSelectedFiles] = useState<Record<UploadSlot, File | null>>({
     before: null,
     process: null,
@@ -116,6 +121,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFiles((prev) => ({ ...prev, [slot]: file }));
+      const isVideo = file.type.startsWith("video/");
+      setPreviewTypes((prev) => ({ ...prev, [slot]: isVideo ? "video" : "image" }));
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImages((prev) => ({ ...prev, [slot]: reader.result as string }));
@@ -274,7 +281,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       <div className="flex flex-1 flex-col items-center justify-center p-8 bg-white">
         <div className="flex w-full max-w-md flex-col items-center gap-6">
           <Image
-            src="/chicken-animation.gif.gif"
+            src="/chicken-animation.gif"
             alt="しばちゃんが匠のわざを使って動画を編集編集しています"
             width={360}
             height={360}
@@ -362,11 +369,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                     className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 transition-all hover:border-primary/50 hover:bg-primary/10 overflow-hidden"
                   >
                     {previewImages[slot] ? (
-                      <img
-                        src={previewImages[slot]!}
-                        alt={slotLabels[slot]}
-                        className="h-full w-full object-cover"
-                      />
+                      previewTypes[slot] === "video" ? (
+                        <video
+                          src={previewImages[slot]!}
+                          className="h-full w-full object-cover"
+                          muted
+                          playsInline
+                        />
+                      ) : (
+                        <img
+                          src={previewImages[slot]!}
+                          alt={slotLabels[slot]}
+                          className="h-full w-full object-cover"
+                        />
+                      )
                     ) : (
                       <>
                         <Upload className="h-5 w-5 text-primary" />
