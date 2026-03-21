@@ -120,11 +120,16 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       {/* ショート動画 */}
       <div className="flex flex-col gap-2">
         {videoUrl && videoStatus === "done" ? (
-          <video
-            src={videoUrl}
-            controls
-            className="w-full h-auto max-h-[55vh] rounded-2xl border-2 border-border bg-black shadow-sm object-contain mx-auto block"
-          />
+          <div
+            className="w-1/2 mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm"
+            style={{ aspectRatio: "16/9" }}
+          >
+            <video
+              src={videoUrl}
+              controls
+              className="w-full h-full object-cover"
+            />
+          </div>
         ) : (
           <div
             className="relative overflow-hidden rounded-2xl border-2 border-border shadow-sm"
