@@ -12,7 +12,6 @@ import {
   Wrench,
   Tag,
   Target,
-  Play,
   Pencil,
   BookOpen,
   RefreshCw,
@@ -144,22 +143,19 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           </div>
         ) : (
           <div
-            className={`relative overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto mx-auto" : ""}`}
+            className={`relative mx-auto overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
             style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
             <div className="flex h-full w-full items-center justify-center bg-primary/5">
-              <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
+              {(videoStatus === "processing" || !videoStatus) ? (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+                  <span className="text-xs font-semibold text-primary">{"動画を生成中..."}</span>
+                </div>
+              ) : (
+                <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
+              )}
             </div>
-            <div className="absolute inset-0 flex items-center justify-center bg-foreground/5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-card/80 shadow-lg">
-                <Play className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-            {(videoStatus === "processing" || !videoStatus) && (
-              <div className="absolute bottom-3 left-0 right-0 text-center text-xs font-semibold text-primary">
-                {"動画を生成中..."}
-              </div>
-            )}
           </div>
         )}
         <div className="flex justify-center">
