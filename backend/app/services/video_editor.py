@@ -45,7 +45,8 @@ IMAGE_CLIP_DURATION = 3
 # 縦型ショート動画スケールフィルター（9:16 / 480x854 / アスペクト比保持パディング）
 SCALE_FILTER = (
     "scale=480:854:force_original_aspect_ratio=decrease,"
-    "pad=480:854:(ow-iw)/2:(oh-ih)/2"
+    "pad=480:854:(ow-iw)/2:(oh-ih)/2,"
+    "setsar=1"
 )
 
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
