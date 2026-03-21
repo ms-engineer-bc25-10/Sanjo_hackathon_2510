@@ -16,6 +16,7 @@ import {
   Pencil,
   BookOpen,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import type { RecordDetail } from "@/lib/types";
 
@@ -49,6 +50,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
 
   const handleRegenerate = async () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -121,8 +123,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       <div className="flex flex-col gap-2">
         {videoUrl && videoStatus === "done" ? (
           <div
-            className="w-1/2 mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm"
-            style={{ aspectRatio: "16/9" }}
+            className={`mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
+            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
             <video
               src={videoUrl}
@@ -132,8 +134,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           </div>
         ) : (
           <div
-            className="relative overflow-hidden rounded-2xl border-2 border-border shadow-sm"
-            style={{ aspectRatio: "16/9" }}
+            className={`relative overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto mx-auto" : ""}`}
+            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
             <div className="flex h-full w-full items-center justify-center bg-primary/5">
               <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
@@ -150,14 +152,23 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             )}
           </div>
         )}
-        <button
-          onClick={handleRegenerate}
-          disabled={isRegenerating || videoStatus === "processing"}
-          className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
-          {"動画を再生成"}
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setIsPortrait((v) => !v)}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            {isPortrait ? "横向きに変える" : "縦向きに変える"}
+          </button>
+          <button
+            onClick={handleRegenerate}
+            disabled={isRegenerating || videoStatus === "processing"}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
+            {"動画を再生成"}
+          </button>
+        </div>
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
