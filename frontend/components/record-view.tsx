@@ -271,20 +271,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
   if (isSaving) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-8">
+      <div className="flex flex-1 flex-col items-center justify-center p-8 bg-white">
         <div className="flex w-full max-w-md flex-col items-center gap-6">
           <Image
             src="/chicken-animation.gif.gif"
-            alt="AIが動画を編集中"
-            width={200}
-            height={200}
+            alt="しばちゃんが匠のわざを使って動画を編集編集しています"
+            width={360}
+            height={360}
             unoptimized
             className="rounded-2xl"
           />
           <div className="text-center">
-            <h3 className="text-xl font-bold text-foreground">{"AIが動画を編集中..."}</h3>
+            <h3 className="text-sm font-bold text-foreground whitespace-nowrap">{"しばちゃんが匠のわざを使って動画を編集しています..."}</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              {"体験をまとめた動画を作成しています"}
+              {"体験をまとめたショート動画を作成しています"}
             </p>
           </div>
           <div className="w-full">
