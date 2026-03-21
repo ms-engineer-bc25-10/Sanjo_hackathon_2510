@@ -113,9 +113,18 @@ def _upload_to_gcs(local_path: str, dest_blob_name: str) -> str:
 
 def _get_duration(path: str) -> float:
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", path],
-        capture_output=True, text=True,
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            path,
+        ],
+        capture_output=True,
+        text=True,
     )
     return float(result.stdout.strip() or 0)
 
@@ -349,7 +358,8 @@ def _make_title_clip(title: str, dst: str) -> None:
             f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
             "-f",
             "lavfi",
-            "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+            "-i",
+            "anullsrc=channel_layout=stereo:sample_rate=44100",
             "-t",
             str(TITLE_DURATION),
             "-vf",
@@ -458,7 +468,9 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                 actual_dur = _get_duration(clip)
                 logger.warning(
                     "クリップ生成: media_type=%s max_dur=%s actual_dur=%.2f",
-                    media.media_type, max_dur, actual_dur,
+                    media.media_type,
+                    max_dur,
+                    actual_dur,
                 )
                 clip_paths.append(clip)
 
@@ -466,7 +478,9 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
             concat_path = os.path.join(tmpdir, "concat.mp4")
             _concat_clips(clip_paths, concat_path)
             concat_dur = _get_duration(concat_path)
-            logger.warning("concat完了: 合計秒数=%.2f クリップ数=%d", concat_dur, len(clip_paths))
+            logger.warning(
+                "concat完了: 合計秒数=%.2f クリップ数=%d", concat_dur, len(clip_paths)
+            )
 
             # BGM 付与
             bgm_path = _get_bgm_path(record.bgm_type)
