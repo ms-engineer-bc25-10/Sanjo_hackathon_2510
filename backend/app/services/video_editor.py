@@ -198,33 +198,35 @@ def _to_clip(
 
 
 def _concat_clips(clip_paths: List[str], output: str) -> None:
-    """複数クリップを順番に結合（concat demuxer 使用）"""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
-        list_file = f.name
-        for p in clip_paths:
-            f.write(f"file '{p}'\n")
-    try:
-        _run_ffmpeg(
-            [
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                list_file,
-                "-c:v",
-                "libx264",
-                "-c:a",
-                "aac",
-                "-pix_fmt",
-                "yuv420p",
-                "-preset",
-                "fast",
-                output,
-            ]
-        )
-    finally:
-        os.unlink(list_file)
+    """複数クリップを順番に結合（concat filter 使用・異なるfpsに対応）"""
+    n = len(clip_paths)
+    inputs: List[str] = []
+    for p in clip_paths:
+        inputs += ["-i", p]
+    filter_inputs = "".join(f"[{i}:v][{i}:a]" for i in range(n))
+    filter_str = f"{filter_inputs}concat=n={n}:v=1:a=1[v][a]"
+    _run_ffmpeg(
+        [
+            *inputs,
+            "-filter_complex",
+            filter_str,
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
+            "-r",
+            "25",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "-pix_fmt",
+            "yuv420p",
+            "-preset",
+            "fast",
+            output,
+        ]
+    )
 
 
 def _has_audio_stream(video: str) -> bool:
