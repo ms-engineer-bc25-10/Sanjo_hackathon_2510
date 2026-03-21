@@ -15,6 +15,7 @@ import {
   Play,
   Pencil,
   BookOpen,
+  RefreshCw,
 } from "lucide-react";
 import type { RecordDetail } from "@/lib/types";
 
@@ -47,6 +48,21 @@ const skillNameToIcon: Record<string, string> = {
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+
+  const handleRegenerate = async () => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    setIsRegenerating(true);
+    try {
+      await fetch(`${apiUrl}/records/${record.record_id}/short-video/generate`, { method: "POST" });
+      setVideoStatus("processing");
+      setVideoUrl(null);
+    } catch {
+      /* ignore */
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
 
   // status が "processing" のとき、完了するまでポーリング
   useEffect(() => {
@@ -102,7 +118,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       </div>
 
       {/* ショート動画 */}
-      <div>
+      <div className="flex flex-col gap-2">
         {videoUrl && videoStatus === "done" ? (
           <video
             src={videoUrl}
@@ -129,6 +145,14 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             )}
           </div>
         )}
+        <button
+          onClick={handleRegenerate}
+          disabled={isRegenerating || videoStatus === "processing"}
+          className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
+          {"動画を再生成"}
+        </button>
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
