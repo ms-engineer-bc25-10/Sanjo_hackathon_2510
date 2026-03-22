@@ -8,7 +8,7 @@ from typing import Any, Dict
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import advice, health, media, records, users, video
+from app.routers import advice, health, long_videos, media, records, users, video
 
 app = FastAPI(
     title="三条ものづくりノート API",
@@ -30,6 +30,7 @@ app.include_router(records.router)
 app.include_router(video.router)
 app.include_router(media.router)
 app.include_router(advice.router)
+app.include_router(long_videos.router)
 
 
 @app.get("/")
