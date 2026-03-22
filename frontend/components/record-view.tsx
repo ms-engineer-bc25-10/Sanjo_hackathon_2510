@@ -277,21 +277,21 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
   if (isSaving) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/chicken-animation.gif"
-          alt="しばちゃんが匠のわざを使って動画を編集しています"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="relative z-10 mt-auto flex flex-col items-center gap-4 bg-black/50 px-6 py-8 text-center">
-          <h3 className="text-xl font-bold text-yellow-300">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black">
+        <div className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/v3.gif"
+            alt="しばちゃんが匠のわざを使って動画を編集しています"
+            className="h-48 w-auto object-contain"
+          />
+          <h3 className="text-xl font-bold text-yellow-400">
             {"しばちゃんが匠のわざを使って動画を編集しています..."}
           </h3>
-          <p className="text-sm text-white/90">{"体験をまとめたショート動画を作成しています"}</p>
+          <p className="text-sm text-white/80">{"体験をまとめたショート動画を作成しています"}</p>
           <div className="w-64">
             <Progress value={Math.min(saveProgress, 100)} className="h-3" />
-            <p className="mt-2 text-center text-sm font-semibold text-yellow-300">
+            <p className="mt-2 text-center text-sm font-semibold text-yellow-400">
               {Math.min(Math.round(saveProgress), 100)}%
             </p>
           </div>
