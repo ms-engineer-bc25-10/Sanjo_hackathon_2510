@@ -45,7 +45,8 @@ IMAGE_CLIP_DURATION = 3
 # 縦型ショート動画スケールフィルター（9:16 / 480x854 / アスペクト比保持パディング）
 SCALE_FILTER = (
     "scale=480:854:force_original_aspect_ratio=decrease,"
-    "pad=480:854:(ow-iw)/2:(oh-ih)/2"
+    "pad=480:854:(ow-iw)/2:(oh-ih)/2,"
+    "setsar=1"
 )
 
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
@@ -55,6 +56,8 @@ TITLE_FONT = os.getenv(
     "TITLE_FONT",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 )
+# タイトル背景画像（backend/assets/short_video_title_bg.jpg を配置）
+TITLE_BG_IMAGE = os.getenv("TITLE_BG_IMAGE", "/app/assets/short_video_title_bg.jpg")
 
 
 # ---------------------------------------------------------------------------
@@ -110,10 +113,29 @@ def _upload_to_gcs(local_path: str, dest_blob_name: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _get_duration(path: str) -> float:
+    result = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            path,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    return float(result.stdout.strip() or 0)
+
+
 def _run_ffmpeg(args: List[str]) -> None:
     cmd = ["ffmpeg", "-y", *args]
-    logger.debug("ffmpeg cmd: %s", " ".join(cmd))
+    logger.info("ffmpeg cmd: %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    logger.info("ffmpeg stderr:\n%s", result.stderr[-3000:])
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg エラー:\n{result.stderr[-2000:]}")
 
@@ -132,6 +154,10 @@ def _to_clip(
                 "1",
                 "-i",
                 src,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
                 "-t",
                 str(IMAGE_CLIP_DURATION),
                 "-vf",
@@ -140,59 +166,79 @@ def _to_clip(
                 "libx264",
                 "-c:a",
                 "aac",
+                "-shortest",
                 "-pix_fmt",
                 "yuv420p",
                 dst,
             ]
         )
     else:
-        duration_args = ["-t", str(max_duration)] if max_duration is not None else []
+        # filter_complex 内で trim/atrim を使うことで正確にカット
+        if max_duration is not None:
+            vf = (
+                f"[0:v]trim=duration={max_duration},setpts=PTS-STARTPTS,"
+                f"{SCALE_FILTER}[v];"
+                f"[1:a]atrim=duration={max_duration},asetpts=PTS-STARTPTS[a]"
+            )
+        else:
+            vf = f"[0:v]{SCALE_FILTER}[v];[1:a]anull[a]"
         _run_ffmpeg(
             [
                 "-i",
                 src,
-                *duration_args,
-                "-vf",
-                SCALE_FILTER,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-filter_complex",
+                vf,
+                "-map",
+                "[v]",
+                "-map",
+                "[a]",
                 "-c:v",
                 "libx264",
                 "-c:a",
                 "aac",
                 "-preset",
                 "fast",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
 
 
 def _concat_clips(clip_paths: List[str], output: str) -> None:
-    """複数クリップを順番に結合（concat demuxer 使用）"""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
-        list_file = f.name
-        for p in clip_paths:
-            f.write(f"file '{p}'\n")
-    try:
-        _run_ffmpeg(
-            [
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                list_file,
-                "-c:v",
-                "libx264",
-                "-c:a",
-                "aac",
-                "-pix_fmt",
-                "yuv420p",
-                "-preset",
-                "fast",
-                output,
-            ]
-        )
-    finally:
-        os.unlink(list_file)
+    """複数クリップを順番に結合（concat filter 使用・異なるfpsに対応）"""
+    n = len(clip_paths)
+    inputs: List[str] = []
+    for p in clip_paths:
+        inputs += ["-i", p]
+    filter_inputs = "".join(f"[{i}:v][{i}:a]" for i in range(n))
+    filter_str = f"{filter_inputs}concat=n={n}:v=1:a=1[v][a]"
+    _run_ffmpeg(
+        [
+            *inputs,
+            "-filter_complex",
+            filter_str,
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
+            "-r",
+            "25",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "-pix_fmt",
+            "yuv420p",
+            "-preset",
+            "fast",
+            output,
+        ]
+    )
 
 
 def _has_audio_stream(video: str) -> bool:
@@ -218,6 +264,7 @@ def _has_audio_stream(video: str) -> bool:
 
 def _add_bgm(video: str, bgm: str, output: str) -> None:
     """元音声 + BGM（小音量）をミックスして動画に重ねる。元音声がない場合はBGMのみ"""
+    video_dur = _get_duration(video)
     if _has_audio_stream(video):
         _run_ffmpeg(
             [
@@ -239,7 +286,8 @@ def _add_bgm(video: str, bgm: str, output: str) -> None:
                 "aac",
                 "-b:a",
                 "128k",
-                "-shortest",
+                "-t",
+                str(video_dur),
                 output,
             ]
         )
@@ -264,7 +312,8 @@ def _add_bgm(video: str, bgm: str, output: str) -> None:
                 "aac",
                 "-b:a",
                 "128k",
-                "-shortest",
+                "-t",
+                str(video_dur),
                 output,
             ]
         )
@@ -282,7 +331,10 @@ def _wrap_title(title: str, max_chars: int = 9) -> list:
 
 
 def _make_title_clip(title: str, dst: str) -> None:
-    """濃紺背景に活動名を表示する 3 秒タイトルクリップを生成"""
+    """タイトル背景画像に活動名を中央表示する 3 秒タイトルクリップを生成。
+    TITLE_BG_IMAGE が存在する場合はその画像を背景に使用し、
+    存在しない場合は濃紺の単色背景にフォールバックする。
+    """
     font_size = 48
     line_height = font_size + 12  # 行間込みの高さ
     lines = _wrap_title(title, max_chars=9)
@@ -296,32 +348,67 @@ def _make_title_clip(title: str, dst: str) -> None:
         drawtext_filters.append(
             f"drawtext=fontfile={TITLE_FONT}:"
             f"text='{escaped}':"
-            f"fontcolor=white:"
+            f"fontcolor=0x1a2a4a:"
             f"fontsize={font_size}:"
             f"x=(w-text_w)/2:"
             f"y={y_expr}"
         )
 
-    vf = ",".join(drawtext_filters)
-    _run_ffmpeg(
-        [
-            "-f",
-            "lavfi",
-            "-i",
-            f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
-            "-t",
-            str(TITLE_DURATION),
-            "-vf",
-            vf,
-            "-c:v",
-            "libx264",
-            "-c:a",
-            "aac",
-            "-pix_fmt",
-            "yuv420p",
-            dst,
-        ]
-    )
+    # 背景画像あり → scale+pad で 480x854 に合わせてからテキストを重ねる
+    use_image = Path(TITLE_BG_IMAGE).exists()
+    if use_image:
+        vf = f"{SCALE_FILTER}," + ",".join(drawtext_filters)
+        _run_ffmpeg(
+            [
+                "-loop",
+                "1",
+                "-i",
+                TITLE_BG_IMAGE,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t",
+                str(TITLE_DURATION),
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+                "-shortest",
+                "-pix_fmt",
+                "yuv420p",
+                dst,
+            ]
+        )
+    else:
+        # フォールバック: 単色背景
+        vf = ",".join(drawtext_filters)
+        _run_ffmpeg(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t",
+                str(TITLE_DURATION),
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+                "-shortest",
+                "-pix_fmt",
+                "yuv420p",
+                dst,
+            ]
+        )
 
 
 def _get_bgm_path(bgm_type: BgmTypeEnum) -> Optional[str]:
@@ -413,23 +500,32 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                     MediaTypeEnum.after,
                 )
                 _to_clip(raw, clip, max_duration=max_dur, force_image=force_image)
-                logger.info(
-                    "クリップ生成: media_type=%s clip=%s", media.media_type, clip
+                actual_dur = _get_duration(clip)
+                logger.warning(
+                    "クリップ生成: media_type=%s max_dur=%s actual_dur=%.2f",
+                    media.media_type,
+                    max_dur,
+                    actual_dur,
                 )
                 clip_paths.append(clip)
 
             # クリップ結合
-            logger.info("結合するクリップ一覧: %s", clip_paths)
             concat_path = os.path.join(tmpdir, "concat.mp4")
             _concat_clips(clip_paths, concat_path)
+            concat_dur = _get_duration(concat_path)
+            logger.warning(
+                "concat完了: 合計秒数=%.2f クリップ数=%d", concat_dur, len(clip_paths)
+            )
 
             # BGM 付与
             bgm_path = _get_bgm_path(record.bgm_type)
             if bgm_path:
                 final_path = os.path.join(tmpdir, "final.mp4")
                 _add_bgm(concat_path, bgm_path, final_path)
+                logger.warning("BGM付与後: final秒数=%.2f", _get_duration(final_path))
             else:
                 final_path = concat_path
+                logger.warning("BGMなし: final秒数=%.2f", _get_duration(final_path))
 
             # GCS アップロード
             dest = f"short_videos/{record_id}/{uuid.uuid4()}.mp4"

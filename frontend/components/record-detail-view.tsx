@@ -12,9 +12,10 @@ import {
   Wrench,
   Tag,
   Target,
-  Play,
   Pencil,
   BookOpen,
+  RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import type { RecordDetail } from "@/lib/types";
 
@@ -47,6 +48,22 @@ const skillNameToIcon: Record<string, string> = {
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  const handleRegenerate = async () => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    setIsRegenerating(true);
+    try {
+      await fetch(`${apiUrl}/records/${record.record_id}/short-video/generate`, { method: "POST" });
+      setVideoStatus("processing");
+      setVideoUrl(null);
+    } catch {
+      /* ignore */
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
 
   // status が "processing" のとき、完了するまでポーリング
   useEffect(() => {
@@ -80,13 +97,30 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           <ArrowLeft className="h-4 w-4" />
           {"戻る"}
         </button>
-        <button
-          onClick={() => onEdit(record.record_id)}
-          className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
-        >
-          <Pencil className="h-4 w-4" />
-          {"編集"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => onEdit(record.record_id)}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
+          >
+            <Pencil className="h-4 w-4" />
+            {"編集"}
+          </button>
+          <button
+            onClick={handleRegenerate}
+            disabled={isRegenerating || videoStatus === "processing"}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin" : ""}`} />
+            {"動画を再生成"}
+          </button>
+          <button
+            onClick={() => setIsPortrait((v) => !v)}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
+          >
+            <RotateCcw className="h-4 w-4" />
+            {isPortrait ? "横向きに変える" : "縦向きに変える"}
+          </button>
+        </div>
       </div>
 
       {/* 日付 & タイトル */}
@@ -102,33 +136,36 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       </div>
 
       {/* ショート動画 */}
-      <div>
+      <div className="flex flex-col gap-2">
         {videoUrl && videoStatus === "done" ? (
-          <video
-            src={videoUrl}
-            controls
-            className="w-full h-auto max-h-[55vh] rounded-2xl border-2 border-border bg-black shadow-sm object-contain mx-auto block"
-          />
+          <div
+            className={`mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
+            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
+          >
+            <video src={videoUrl} controls className="w-full h-full object-cover" />
+          </div>
         ) : (
           <div
-            className="relative overflow-hidden rounded-2xl border-2 border-border shadow-sm"
-            style={{ aspectRatio: "16/9" }}
+            className={`relative mx-auto overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
+            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
           >
             <div className="flex h-full w-full items-center justify-center bg-primary/5">
-              <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
+              {videoStatus === "processing" || !videoStatus ? (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+                  <span className="text-xs font-semibold text-primary">{"動画を生成中..."}</span>
+                </div>
+              ) : (
+                <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
+              )}
             </div>
-            <div className="absolute inset-0 flex items-center justify-center bg-foreground/5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-card/80 shadow-lg">
-                <Play className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-            {(videoStatus === "processing" || !videoStatus) && (
-              <div className="absolute bottom-3 left-0 right-0 text-center text-xs font-semibold text-primary">
-                {"動画を生成中..."}
-              </div>
-            )}
           </div>
         )}
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="mb-1 text-sm font-bold text-yellow-800">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
+        </div>
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
