@@ -335,10 +335,16 @@ def _make_title_clip(title: str, dst: str) -> None:
     TITLE_BG_IMAGE が存在する場合はその画像を背景に使用し、
     存在しない場合は濃紺の単色背景にフォールバックする。
     """
-    font_size = 48
-    line_height = font_size + 12  # 行間込みの高さ
-    lines = _wrap_title(title, max_chars=9)
-    total_height = len(lines) * line_height
+    char_count = len(title)
+    if char_count <= 9:
+        font_size = 48
+    elif char_count <= 12:
+        font_size = 38
+    else:  # 15文字まで
+        font_size = 30
+    lines = [title]  # 常に1行
+    line_height = font_size + 12
+    total_height = line_height * len(lines)
 
     # 複数行の drawtext フィルターを生成
     drawtext_filters = []
