@@ -56,6 +56,8 @@ TITLE_FONT = os.getenv(
     "TITLE_FONT",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 )
+# タイトル背景画像（backend/assets/short_video_title_bg.jpg を配置）
+TITLE_BG_IMAGE = os.getenv("TITLE_BG_IMAGE", "/app/assets/short_video_title_bg.jpg")
 
 
 # ---------------------------------------------------------------------------
@@ -329,7 +331,10 @@ def _wrap_title(title: str, max_chars: int = 9) -> list:
 
 
 def _make_title_clip(title: str, dst: str) -> None:
-    """濃紺背景に活動名を表示する 3 秒タイトルクリップを生成"""
+    """タイトル背景画像に活動名を中央表示する 3 秒タイトルクリップを生成。
+    TITLE_BG_IMAGE が存在する場合はその画像を背景に使用し、
+    存在しない場合は濃紺の単色背景にフォールバックする。
+    """
     font_size = 48
     line_height = font_size + 12  # 行間込みの高さ
     lines = _wrap_title(title, max_chars=9)
@@ -343,37 +348,52 @@ def _make_title_clip(title: str, dst: str) -> None:
         drawtext_filters.append(
             f"drawtext=fontfile={TITLE_FONT}:"
             f"text='{escaped}':"
-            f"fontcolor=white:"
+            f"fontcolor=0x1a2a4a:"
             f"fontsize={font_size}:"
             f"x=(w-text_w)/2:"
             f"y={y_expr}"
         )
 
-    vf = ",".join(drawtext_filters)
-    _run_ffmpeg(
-        [
-            "-f",
-            "lavfi",
-            "-i",
-            f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
-            "-f",
-            "lavfi",
-            "-i",
-            "anullsrc=channel_layout=stereo:sample_rate=44100",
-            "-t",
-            str(TITLE_DURATION),
-            "-vf",
-            vf,
-            "-c:v",
-            "libx264",
-            "-c:a",
-            "aac",
-            "-shortest",
-            "-pix_fmt",
-            "yuv420p",
-            dst,
-        ]
-    )
+    # 背景画像あり → scale+pad で 480x854 に合わせてからテキストを重ねる
+    use_image = Path(TITLE_BG_IMAGE).exists()
+    if use_image:
+        vf = (
+            f"{SCALE_FILTER},"
+            + ",".join(drawtext_filters)
+        )
+        _run_ffmpeg(
+            [
+                "-loop", "1",
+                "-i", TITLE_BG_IMAGE,
+                "-f", "lavfi",
+                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t", str(TITLE_DURATION),
+                "-vf", vf,
+                "-c:v", "libx264",
+                "-c:a", "aac",
+                "-shortest",
+                "-pix_fmt", "yuv420p",
+                dst,
+            ]
+        )
+    else:
+        # フォールバック: 単色背景
+        vf = ",".join(drawtext_filters)
+        _run_ffmpeg(
+            [
+                "-f", "lavfi",
+                "-i", f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+                "-f", "lavfi",
+                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t", str(TITLE_DURATION),
+                "-vf", vf,
+                "-c:v", "libx264",
+                "-c:a", "aac",
+                "-shortest",
+                "-pix_fmt", "yuv420p",
+                dst,
+            ]
+        )
 
 
 def _get_bgm_path(bgm_type: BgmTypeEnum) -> Optional[str]:
