@@ -113,6 +113,13 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin" : ""}`} />
             {"動画を再生成"}
           </button>
+          <button
+            onClick={() => setIsPortrait((v) => !v)}
+            className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
+          >
+            <RotateCcw className="h-4 w-4" />
+            {isPortrait ? "横向きに変える" : "縦向きに変える"}
+          </button>
         </div>
       </div>
 
@@ -154,14 +161,10 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             </div>
           </div>
         )}
-        <div className="flex justify-center">
-          <button
-            onClick={() => setIsPortrait((v) => !v)}
-            className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {isPortrait ? "横向きに変える" : "縦向きに変える"}
-          </button>
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="mb-1 text-sm font-bold text-yellow-800">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
         </div>
       </div>
 

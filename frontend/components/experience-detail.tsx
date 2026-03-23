@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import {
   ArrowLeft,
+  BookOpen,
   Sparkles,
   Hammer,
   Flame,
@@ -15,11 +15,23 @@ import {
   Play,
   Pencil,
 } from "lucide-react";
-import type { Experience } from "@/lib/types";
-import { skillItems } from "@/lib/types";
+import type { RecordDetail } from "@/lib/types";
+import { SKILLS } from "@/lib/sample-data";
 
-interface ExperienceDetailProps {
-  experience: Experience;
+/** SKILLS を detail 用の skillItems 形式に変換（icon, color を付与） */
+const skillItems = SKILLS.map((skill, index) => {
+  const icons = ["Hammer", "Flame", "Scissors", "Sparkles", "Puzzle", "Paintbrush"] as const;
+  const colors = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-1"] as const;
+  return {
+    id: skill.skill_id,
+    label: skill.skill_name,
+    icon: icons[index % icons.length],
+    color: colors[index % colors.length],
+  };
+});
+
+interface RecordDetailProps {
+  record: RecordDetail;
   onBack: () => void;
   onEdit: (id: string) => void;
 }
@@ -33,7 +45,7 @@ const skillIcons: Record<string, React.ElementType> = {
   Paintbrush,
 };
 
-export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetailProps) {
+export function ExperienceDetail({ record, onBack, onEdit }: RecordDetailProps) {
   return (
     <div className="min-h-screen bg-background p-6 pb-12 lg:p-8">
       {/* 戻るボタン & 編集ボタン */}
@@ -46,7 +58,7 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
           {"戻る"}
         </button>
         <button
-          onClick={() => onEdit(experience.id)}
+          onClick={() => onEdit(record.record_id)}
           className="flex min-h-11 items-center gap-2 rounded-xl border-2 border-primary bg-card px-4 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
         >
           <Pencil className="h-4 w-4" />
@@ -58,26 +70,24 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
         {/* 日付 */}
         <div className="mb-1">
           <span className="text-sm font-medium text-muted-foreground">
-            {new Date(experience.date).toLocaleDateString("ja-JP", {
+            {new Date(record.activity_date).toLocaleDateString("ja-JP", {
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
           </span>
         </div>
-        <h2 className="mb-6 text-2xl font-bold text-foreground">{experience.title}</h2>
+        <h2 className="mb-6 text-2xl font-bold text-foreground">{record.activity_name}</h2>
 
         {/* 画像サムネイル + 再生ボタン */}
         <div className="mb-8 overflow-hidden rounded-2xl border-2 border-border shadow-sm">
           <div className="relative aspect-video w-full">
-            <Image
-              src={experience.image}
-              alt={experience.title}
-              fill
-              priority
-              className="object-cover"
-            />
-            <div className="absolute inset-0 flex items-center justify-center bg-foreground/10">
+            <div className="absolute inset-0 flex items-center justify-center bg-secondary/40">
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-card/80 shadow-sm">
+                <BookOpen className="h-10 w-10 text-muted-foreground" />
+              </div>
+            </div>
+            <div className="absolute inset-0 flex items-center justify-center bg-foreground/5">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-card/80 shadow-lg">
                 <Play className="h-6 w-6 text-primary" />
               </div>
@@ -96,7 +106,7 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
               <span className="text-xs font-bold">{"使ったわざ"}</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {experience.skills.map((skillLabel) => {
+              {record.skills.map((skillLabel) => {
                 const skillDef = skillItems.find((s) => s.label === skillLabel);
                 const Icon = skillDef ? skillIcons[skillDef.icon] : Sparkles;
                 return (
@@ -129,7 +139,7 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
               <span className="text-xs font-bold">{"タグ"}</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {experience.tags.map((tag) => (
+              {record.tags.map((tag) => (
                 <span
                   key={tag}
                   className="inline-flex w-fit rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent"
@@ -149,7 +159,15 @@ export function ExperienceDetail({ experience, onBack, onEdit }: ExperienceDetai
             </div>
             <span className="text-xs font-bold text-muted-foreground">{"感想"}</span>
           </div>
-          <p className="text-sm leading-relaxed text-card-foreground/80">{experience.kodawari}</p>
+          <p className="text-sm leading-relaxed text-card-foreground/80">
+            {record.reflection ?? ""}
+          </p>
+        </div>
+
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="text-sm font-bold text-yellow-800 mb-1">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
         </div>
       </div>
     </div>
