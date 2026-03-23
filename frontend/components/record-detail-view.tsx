@@ -15,6 +15,7 @@ import {
   Play,
   Pencil,
   BookOpen,
+  RefreshCw,
 } from "lucide-react";
 import type { RecordDetail } from "@/lib/types";
 
@@ -47,6 +48,21 @@ const skillNameToIcon: Record<string, string> = {
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+
+  const handleRegenerate = async () => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    setIsRegenerating(true);
+    try {
+      await fetch(`${apiUrl}/records/${record.record_id}/short-video/generate`, { method: "POST" });
+      setVideoStatus("processing");
+      setVideoUrl(null);
+    } catch {
+      /* ignore */
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
 
   // status が "processing" のとき、完了するまでポーリング
   useEffect(() => {
@@ -102,7 +118,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       </div>
 
       {/* ショート動画 */}
-      <div>
+      <div className="flex flex-col gap-2">
         {videoUrl && videoStatus === "done" ? (
           <video
             src={videoUrl}

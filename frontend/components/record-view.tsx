@@ -171,6 +171,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     if (!date) missing.push("日付を入力してください。");
     if (!activityLocation) missing.push("活動場所を選んでください。");
     if (selectedSkills.length === 0) missing.push("わざを1つ以上選んでください。");
+    if (!selectedFiles.after) missing.push("完成した写真を選んでください。");
 
     if (missing.length > 0) {
       setFormError(missing[0]);
