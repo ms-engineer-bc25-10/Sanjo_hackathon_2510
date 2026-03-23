@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   ArrowLeft,
   Upload,
@@ -81,6 +81,11 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     process: null,
     after: null,
   });
+  const [previewTypes, setPreviewTypes] = useState<Record<UploadSlot, "image" | "video" | null>>({
+    before: null,
+    process: null,
+    after: null,
+  });
   const [selectedFiles, setSelectedFiles] = useState<Record<UploadSlot, File | null>>({
     before: null,
     process: null,
@@ -115,6 +120,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFiles((prev) => ({ ...prev, [slot]: file }));
+      const isVideo = file.type.startsWith("video/");
+      setPreviewTypes((prev) => ({ ...prev, [slot]: isVideo ? "video" : "image" }));
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImages((prev) => ({ ...prev, [slot]: reader.result as string }));
@@ -257,22 +264,34 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     }
   };
 
+  useEffect(() => {
+    if (!isSaving) return;
+    const audio = new Audio("/shamisen-samurai-rock_collabo.mp3");
+    audio.loop = true;
+    audio.play().catch(() => {});
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [isSaving]);
+
   if (isSaving) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-8">
-        <div className="flex w-full max-w-md flex-col items-center gap-6">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          </div>
-          <div className="text-center">
-            <h3 className="text-xl font-bold text-foreground">{"AIが動画を編集中..."}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {"体験をまとめた動画を作成しています"}
-            </p>
-          </div>
-          <div className="w-full">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black">
+        <div className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/v3.gif"
+            alt="しばちゃんが匠のわざを使って動画を編集しています"
+            className="h-48 w-auto object-contain"
+          />
+          <h3 className="text-xl font-bold text-yellow-400">
+            {"しばちゃんが匠のわざを使って動画を編集しています..."}
+          </h3>
+          <p className="text-sm text-white/80">{"体験をまとめたショート動画を作成しています"}</p>
+          <div className="w-64">
             <Progress value={Math.min(saveProgress, 100)} className="h-3" />
-            <p className="mt-2 text-center text-sm font-semibold text-primary">
+            <p className="mt-2 text-center text-sm font-semibold text-yellow-400">
               {Math.min(Math.round(saveProgress), 100)}%
             </p>
           </div>
@@ -345,11 +364,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                     className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 transition-all hover:border-primary/50 hover:bg-primary/10 overflow-hidden"
                   >
                     {previewImages[slot] ? (
-                      <img
-                        src={previewImages[slot]!}
-                        alt={slotLabels[slot]}
-                        className="h-full w-full object-cover"
-                      />
+                      previewTypes[slot] === "video" ? (
+                        <video
+                          src={previewImages[slot]!}
+                          className="h-full w-full object-cover"
+                          muted
+                          playsInline
+                        />
+                      ) : (
+                        <img
+                          src={previewImages[slot]!}
+                          alt={slotLabels[slot]}
+                          className="h-full w-full object-cover"
+                        />
+                      )
                     ) : (
                       <>
                         <Upload className="h-5 w-5 text-primary" />
