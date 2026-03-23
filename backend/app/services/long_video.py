@@ -46,6 +46,7 @@ def _make_long_video_title_clip(
 
     vf = ",".join(
         [
+            "setsar=1",
             f"drawtext=fontfile={font}:text='{esc(display_name)}':"
             f"fontcolor=#3d0000:fontsize=120:x=(w-text_w)/2:y=(h/2)-100",
             f"drawtext=fontfile={font}:text='{esc(str(fiscal_year))}年度':"
@@ -76,7 +77,8 @@ def _convert_to_horizontal(src: str, dst: str) -> None:
 
     scale_filter = (
         "scale=1920:1080:force_original_aspect_ratio=decrease,"
-        "pad=1920:1080:(ow-iw)/2:(oh-ih)/2"
+        "pad=1920:1080:(ow-iw)/2:(oh-ih)/2,"
+        "setsar=1"  # SARを1:1に統一
     )
 
     if _has_audio_stream(src):
