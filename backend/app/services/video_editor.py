@@ -357,22 +357,28 @@ def _make_title_clip(title: str, dst: str) -> None:
     # 背景画像あり → scale+pad で 480x854 に合わせてからテキストを重ねる
     use_image = Path(TITLE_BG_IMAGE).exists()
     if use_image:
-        vf = (
-            f"{SCALE_FILTER},"
-            + ",".join(drawtext_filters)
-        )
+        vf = f"{SCALE_FILTER}," + ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-loop", "1",
-                "-i", TITLE_BG_IMAGE,
-                "-f", "lavfi",
-                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-t", str(TITLE_DURATION),
-                "-vf", vf,
-                "-c:v", "libx264",
-                "-c:a", "aac",
+                "-loop",
+                "1",
+                "-i",
+                TITLE_BG_IMAGE,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t",
+                str(TITLE_DURATION),
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
                 "-shortest",
-                "-pix_fmt", "yuv420p",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
@@ -381,16 +387,25 @@ def _make_title_clip(title: str, dst: str) -> None:
         vf = ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-f", "lavfi",
-                "-i", f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
-                "-f", "lavfi",
-                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-t", str(TITLE_DURATION),
-                "-vf", vf,
-                "-c:v", "libx264",
-                "-c:a", "aac",
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-t",
+                str(TITLE_DURATION),
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
                 "-shortest",
-                "-pix_fmt", "yuv420p",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
