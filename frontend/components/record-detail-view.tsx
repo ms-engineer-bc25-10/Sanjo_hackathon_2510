@@ -145,14 +145,12 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             )}
           </div>
         )}
-        <button
-          onClick={handleRegenerate}
-          disabled={isRegenerating || videoStatus === "processing"}
-          className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
-          {"動画を再生成"}
-        </button>
+
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="mb-1 text-sm font-bold text-yellow-800">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
+        </div>
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
