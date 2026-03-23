@@ -129,6 +129,12 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             )}
           </div>
         )}
+
+        {/* AIアドバイス（ダミー表示） */}
+        <div className="mt-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-6 shadow-sm">
+          <p className="mb-1 text-sm font-bold text-yellow-800">{"しばちゃんからのアドバイス"}</p>
+          <p className="text-sm text-yellow-700">{"AIアドバイスはここに表示されます"}</p>
+        </div>
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
