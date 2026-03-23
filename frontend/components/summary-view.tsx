@@ -10,6 +10,7 @@ export interface SummaryVideo {
   className: string;
   image: string;
   experienceCount: number;
+  video_url?: string | null;
 }
 
 export const summaryVideos: SummaryVideo[] = [
