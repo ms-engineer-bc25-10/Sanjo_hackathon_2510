@@ -337,11 +337,11 @@ def _make_title_clip(title: str, dst: str) -> None:
     """
     char_count = len(title)
     if char_count <= 9:
-        font_size = 48
+        font_size = 46
     elif char_count <= 12:
-        font_size = 38
+        font_size = 34
     else:  # 15文字まで
-        font_size = 30
+        font_size = 28
     lines = [title]  # 常に1行
     line_height = font_size + 12
     total_height = line_height * len(lines)
