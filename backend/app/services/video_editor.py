@@ -49,6 +49,17 @@ SCALE_FILTER = (
     "setsar=1"
 )
 
+# before/after 画像用フィルター
+# プレイヤーが16:9コンテナ＋object-coverで表示する際、
+# 9:16フレームの中央270px（＝16:9相当）だけが見える。
+# 画像をその270pxエリアに収めてから9:16フレーム中央に配置する。
+SCALE_FILTER_IMAGE = (
+    "scale=480:270:force_original_aspect_ratio=decrease,"
+    "pad=480:270:(ow-iw)/2:(oh-ih)/2,"
+    "pad=480:854:0:(oh-ih)/2,"
+    "setsar=1"
+)
+
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
 TITLE_BG_COLOR = "0x1a2a4a"
 TITLE_DURATION = 3
@@ -161,7 +172,7 @@ def _to_clip(
                 "-t",
                 str(IMAGE_CLIP_DURATION),
                 "-vf",
-                SCALE_FILTER,
+                SCALE_FILTER_IMAGE,
                 "-c:v",
                 "libx264",
                 "-c:a",
