@@ -12,3 +12,6 @@ __pycache__/
 
 # 環境変数
 .env
+
+# アセット動画（各自ローカルで管理）
+assets/long_videos/
