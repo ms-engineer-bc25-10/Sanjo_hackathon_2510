@@ -2,7 +2,6 @@
 
 import {
   ArrowLeft,
-  Play,
   BarChart3,
   Wrench,
   Tag,

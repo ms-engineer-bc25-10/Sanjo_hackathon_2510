@@ -14,15 +14,18 @@ interface HomeViewProps {
 const yearOptions = [2025, 2024, 2023];
 
 /** activity_date（YYYY-MM-DD）から年を取得 */
-function getYearFromActivityDate(activityDate: string): number {
-  return parseInt(activityDate.slice(0, 4), 10);
+function getFiscalYearFromActivityDate(activityDate: string): number {
+  const date = new Date(activityDate);
+  const month = date.getMonth() + 1; // 1〜12
+  const year = date.getFullYear();
+  return month >= 4 ? year : year - 1;
 }
 
 export function HomeView({ experiences, onSelectExperience, onNewExperience }: HomeViewProps) {
   const [selectedYear, setSelectedYear] = useState<number>(2025);
 
   const filteredRecords = experiences
-    .filter((record) => getYearFromActivityDate(record.activity_date) === selectedYear)
+    .filter((record) => getFiscalYearFromActivityDate(record.activity_date) === selectedYear)
     .sort((a, b) => new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime());
 
   return (
