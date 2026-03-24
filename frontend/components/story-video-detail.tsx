@@ -60,13 +60,6 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
                 <p className="text-sm text-muted-foreground">{"動画を生成中..."}</p>
               </div>
             )}
-            {video.video_url && (
-              <div className="absolute inset-0 flex items-center justify-center bg-foreground/10">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-card/80 shadow-lg">
-                  <Play className="h-6 w-6 text-tag-light-foreground" />
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
