@@ -42,23 +42,15 @@ GCS_BUCKET = os.getenv("GCS_BUCKET", "")
 # 画像を動画化する際のクリップ秒数
 IMAGE_CLIP_DURATION = 3
 
-# 縦型ショート動画スケールフィルター（9:16 / 480x854 / アスペクト比保持パディング）
+# 横型動画スケールフィルター（16:9 / 1280x720 / アスペクト比保持パディング）
 SCALE_FILTER = (
-    "scale=480:854:force_original_aspect_ratio=decrease,"
-    "pad=480:854:(ow-iw)/2:(oh-ih)/2,"
+    "scale=1280:720:force_original_aspect_ratio=decrease,"
+    "pad=1280:720:(ow-iw)/2:(oh-ih)/2,"
     "setsar=1"
 )
 
-# before/after 画像用フィルター
-# プレイヤーが16:9コンテナ＋object-coverで表示する際、
-# 9:16フレームの中央270px（＝16:9相当）だけが見える。
-# 画像をその270pxエリアに収めてから9:16フレーム中央に配置する。
-SCALE_FILTER_IMAGE = (
-    "scale=480:270:force_original_aspect_ratio=decrease,"
-    "pad=480:270:(ow-iw)/2:(oh-ih)/2,"
-    "pad=480:854:0:(oh-ih)/2,"
-    "setsar=1"
-)
+# before/after 画像用フィルター（SCALE_FILTERと同一）
+SCALE_FILTER_IMAGE = SCALE_FILTER
 
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
 TITLE_BG_COLOR = "0x1a2a4a"
@@ -348,11 +340,11 @@ def _make_title_clip(title: str, dst: str) -> None:
     """
     char_count = len(title)
     if char_count <= 9:
-        font_size = 46
+        font_size = 120
     elif char_count <= 12:
-        font_size = 34
+        font_size = 90
     else:  # 15文字まで
-        font_size = 28
+        font_size = 75
     lines = [title]  # 常に1行
     line_height = font_size + 12
     total_height = line_height * len(lines)
@@ -407,7 +399,7 @@ def _make_title_clip(title: str, dst: str) -> None:
                 "-f",
                 "lavfi",
                 "-i",
-                f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+                f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
                 "-f",
                 "lavfi",
                 "-i",

@@ -78,7 +78,7 @@ def _convert_to_horizontal(src: str, dst: str) -> None:
     scale_filter = (
         "scale=1920:1080:force_original_aspect_ratio=decrease,"
         "pad=1920:1080:(ow-iw)/2:(oh-ih)/2,"
-        "setsar=1"  # SARを1:1に統一
+        "setsar=1"
     )
 
     if _has_audio_stream(src):
