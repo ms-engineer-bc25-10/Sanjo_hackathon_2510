@@ -5,12 +5,12 @@ import { AppHeader } from "@/components/app-header";
 import { HomeView } from "@/components/home-view";
 import { RecordDetailView } from "@/components/record-detail-view";
 import { RecordView } from "@/components/record-view";
-import { SummaryView, summaryVideos } from "@/components/summary-view";
+import { SummaryView } from "@/components/summary-view";
 import { StoryVideoDetail } from "@/components/story-video-detail";
 import { CreateStoryVideo } from "@/components/create-story-video";
 import { HomeTabs } from "@/components/home-tabs";
 import { DEMO_USER, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
-import type { RecordDetail, RecordSummary } from "@/lib/types";
+import type { RecordDetail, RecordSummary, LongVideo } from "@/lib/types";
 
 type Page = "home" | "record";
 type HomeTab = "experiences" | "summary";
@@ -20,7 +20,7 @@ export default function MonozukuriApp() {
   const [activeTab, setActiveTab] = useState<HomeTab>("experiences");
   const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(null);
   const [selectedRecordDetail, setSelectedRecordDetail] = useState<RecordDetail | null>(null);
-  const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<LongVideo | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
   const [records, setRecords] = useState<RecordSummary[]>([]);
 
@@ -45,10 +45,6 @@ export default function MonozukuriApp() {
     ? records.find((r) => r.record_id === selectedExperienceId)
     : null;
 
-  const selectedVideo = selectedVideoId
-    ? summaryVideos.find((v) => v.id === selectedVideoId)
-    : null;
-
   const handleSelectExperience = useCallback(async (id: string) => {
     setSelectedExperienceId(id);
     setSelectedRecordDetail(null);
@@ -67,7 +63,7 @@ export default function MonozukuriApp() {
   const handleBack = () => {
     setSelectedExperienceId(null);
     setSelectedRecordDetail(null);
-    setSelectedVideoId(null);
+    setSelectedVideo(null);
     setIsCreatingVideo(false);
   };
 
@@ -80,7 +76,7 @@ export default function MonozukuriApp() {
     }
     setSelectedExperienceId(null);
     setSelectedRecordDetail(null);
-    setSelectedVideoId(null);
+    setSelectedVideo(null);
     setIsCreatingVideo(false);
   };
 
@@ -100,9 +96,8 @@ export default function MonozukuriApp() {
       return (
         <CreateStoryVideo
           onBack={handleBack}
-          onComplete={(videoId) => {
+          onComplete={() => {
             setIsCreatingVideo(false);
-            setSelectedVideoId(videoId);
           }}
         />
       );
@@ -153,7 +148,7 @@ export default function MonozukuriApp() {
               />
             ) : (
               <SummaryView
-                onSelectVideo={(id) => setSelectedVideoId(id)}
+                onSelectVideo={(video) => setSelectedVideo(video)}
                 onCreateVideo={() => setIsCreatingVideo(true)}
               />
             )}
