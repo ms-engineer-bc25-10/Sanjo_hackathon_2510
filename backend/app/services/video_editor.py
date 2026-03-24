@@ -42,12 +42,15 @@ GCS_BUCKET = os.getenv("GCS_BUCKET", "")
 # 画像を動画化する際のクリップ秒数
 IMAGE_CLIP_DURATION = 3
 
-# 縦型ショート動画スケールフィルター（9:16 / 480x854 / アスペクト比保持パディング）
+# 横型動画スケールフィルター（16:9 / 1280x720 / アスペクト比保持パディング）
 SCALE_FILTER = (
-    "scale=480:854:force_original_aspect_ratio=decrease,"
-    "pad=480:854:(ow-iw)/2:(oh-ih)/2,"
+    "scale=1280:720:force_original_aspect_ratio=decrease,"
+    "pad=1280:720:(ow-iw)/2:(oh-ih)/2,"
     "setsar=1"
 )
+
+# before/after 画像用フィルター（SCALE_FILTERと同一）
+SCALE_FILTER_IMAGE = SCALE_FILTER
 
 # タイトルクリップ設定（Dockerfile で fonts-noto-cjk を apt install しておくこと）
 TITLE_BG_COLOR = "0x1a2a4a"
@@ -161,7 +164,7 @@ def _to_clip(
                 "-t",
                 str(IMAGE_CLIP_DURATION),
                 "-vf",
-                SCALE_FILTER,
+                SCALE_FILTER_IMAGE,
                 "-c:v",
                 "libx264",
                 "-c:a",
@@ -335,10 +338,16 @@ def _make_title_clip(title: str, dst: str) -> None:
     TITLE_BG_IMAGE が存在する場合はその画像を背景に使用し、
     存在しない場合は濃紺の単色背景にフォールバックする。
     """
-    font_size = 48
-    line_height = font_size + 12  # 行間込みの高さ
-    lines = _wrap_title(title, max_chars=9)
-    total_height = len(lines) * line_height
+    char_count = len(title)
+    if char_count <= 9:
+        font_size = 120
+    elif char_count <= 12:
+        font_size = 90
+    else:  # 15文字まで
+        font_size = 75
+    lines = [title]  # 常に1行
+    line_height = font_size + 12
+    total_height = line_height * len(lines)
 
     # 複数行の drawtext フィルターを生成
     drawtext_filters = []
@@ -390,7 +399,7 @@ def _make_title_clip(title: str, dst: str) -> None:
                 "-f",
                 "lavfi",
                 "-i",
-                f"color=c={TITLE_BG_COLOR}:size=480x854:rate=25",
+                f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
                 "-f",
                 "lavfi",
                 "-i",

@@ -51,11 +51,12 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [isPortrait, setIsPortrait] = useState(false);
 
-  const handleRegenerate = async () => {
+  const handleRegenerate = async (force = false) => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
     setIsRegenerating(true);
     try {
-      await fetch(`${apiUrl}/records/${record.record_id}/short-video/generate`, { method: "POST" });
+      const url = `${apiUrl}/records/${record.record_id}/short-video/generate${force ? "?force=true" : ""}`;
+      await fetch(url, { method: "POST" });
       setVideoStatus("processing");
       setVideoUrl(null);
     } catch {
@@ -106,8 +107,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             {"編集"}
           </button>
           <button
-            onClick={handleRegenerate}
-            disabled={isRegenerating || videoStatus === "processing"}
+            onClick={() => handleRegenerate(videoStatus === "processing")}
+            disabled={isRegenerating}
             className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin" : ""}`} />

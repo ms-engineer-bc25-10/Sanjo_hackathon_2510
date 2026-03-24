@@ -6,7 +6,7 @@ video.py — ショート動画ルーター
   GET  /records/{record_id}/short-video  … 生成ステータス・URL を取得
 """
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -29,14 +29,15 @@ def trigger_short_video(
     record_id: str,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
+    force: bool = Query(False),
 ):
     record = db.query(Record).filter(Record.record_id == record_id).first()
     if not record:
         raise HTTPException(status_code=404, detail="記録が見つかりません")
 
-    # 処理中の場合は重複実行しない
+    # 処理中の場合は重複実行しない（force=true の場合はスキップ）
     short_video = db.query(ShortVideo).filter(ShortVideo.record_id == record_id).first()
-    if short_video and short_video.status == VideoStatusEnum.processing:
+    if not force and short_video and short_video.status == VideoStatusEnum.processing:
         return ShortVideoGenerateResponse(status=VideoStatusEnum.processing)
 
     background_tasks.add_task(generate_short_video, record_id)
