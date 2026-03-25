@@ -69,8 +69,6 @@ class UserResponse(BaseModel):
 
 class AdviceRequest(BaseModel):
     activity_name: str
-    location: LocationEnum
-    location_detail: Optional[str] = None
     reflection: str
     skills: Annotated[List[str], Field(min_length=1)]
     tags: List[str] = Field(default_factory=list)
