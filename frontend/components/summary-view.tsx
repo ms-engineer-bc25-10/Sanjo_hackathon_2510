@@ -37,7 +37,7 @@ export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) 
   }, []);
 
   return (
-    <div className="bg-tag-light p-6 lg:p-8">
+    <div className="bg-tag-light min-h-screen p-6 lg:p-8">
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-foreground">{"ものがたり動画"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{"体験のものがたり動画をふりかえろう"}</p>
