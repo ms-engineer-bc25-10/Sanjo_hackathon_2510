@@ -96,6 +96,7 @@ class Record(Base):
     fiscal_year = Column(Integer, nullable=False)
     activity_date = Column(Date, nullable=False)
     location = Column(Enum(LocationEnum), nullable=False)
+    location_detail = Column(String(30), nullable=True)
     activity_name = Column(String(15), nullable=False)
     reflection = Column(String(200), nullable=True)
     bgm_type = Column(Enum(BgmTypeEnum), default=BgmTypeEnum.none)
