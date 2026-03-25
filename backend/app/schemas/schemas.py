@@ -44,6 +44,7 @@ class UserCreate(BaseModel):
     display_name: str
     school_grade: Optional[int] = None
     class_name: Optional[str] = None
+    entrance_year: Optional[int] = None
 
 
 class UserCreateResponse(BaseModel):
@@ -55,6 +56,7 @@ class UserResponse(BaseModel):
     display_name: str
     school_grade: Optional[int] = None
     class_name: Optional[str] = None
+    entrance_year: Optional[int] = None
 
     class Config:
         from_attributes = True
