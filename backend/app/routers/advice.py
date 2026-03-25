@@ -14,9 +14,11 @@ def create_advice(body: AdviceRequest):
     try:
         advice = get_advice(
             activity_name=body.activity_name,
+            location=body.location,
             reflection=body.reflection,
             skills=body.skills,
             tags=body.tags,
+            location_detail=body.location_detail,
         )
     except Exception:
         raise HTTPException(status_code=500, detail="AIアドバイスの取得に失敗しました")
