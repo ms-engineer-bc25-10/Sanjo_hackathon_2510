@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  BarChart3,
-  Wrench,
-  Tag,
-  Download,
-  School,
-  MapPin,
-  Home,
-} from "lucide-react";
+import { ArrowLeft, BarChart3, Wrench, Tag, Download, School, MapPin, Home } from "lucide-react";
 import type { LongVideo } from "@/lib/types";
 
 interface StoryVideoDetailProps {
