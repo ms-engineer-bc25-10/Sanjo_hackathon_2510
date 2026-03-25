@@ -30,9 +30,22 @@ TITLE_MP4 = str(ASSETS_DIR / "long_videos" / "title.mp4")
 ENDING_MP4 = str(ASSETS_DIR / "long_videos" / "ending.mp4")
 
 
+def _calc_grade_at_fiscal_year(
+    entrance_year: int | None,
+    fiscal_year: int,
+) -> str:
+    if entrance_year is None:
+        return ""
+    grade = fiscal_year - entrance_year + 1
+    if grade < 1 or grade > 6:
+        return ""
+    return f"{grade}年生"
+
+
 def _make_long_video_title_clip(
     display_name: str,
     fiscal_year: int,
+    grade_text: str,
     base_title_mp4: str,
     dst: str,
 ) -> None:
@@ -47,10 +60,21 @@ def _make_long_video_title_clip(
     vf = ",".join(
         [
             "setsar=1",
+            # 名前（上）
             f"drawtext=fontfile={font}:text='{esc(display_name)}':"
             f"fontcolor=#3d0000:fontsize=120:x=(w-text_w)/2:y=(h/2)-100",
+            # 学年（中）
+            *(
+                [
+                    f"drawtext=fontfile={font}:text='{esc(grade_text)}':"
+                    f"fontcolor=#3d0000:fontsize=100:x=(w-text_w)/2:y=(h/2)+70"
+                ]
+                if grade_text
+                else []
+            ),
+            # 年度（下）
             f"drawtext=fontfile={font}:text='{esc(str(fiscal_year))}年度':"
-            f"fontcolor=#885645:fontsize=100:x=(w-text_w)/2:y=(h/2)+80",
+            f"fontcolor=#885645:fontsize=80:x=(w-text_w)/2:y=(h/2)+230",
         ]
     )
 
@@ -140,6 +164,12 @@ def _generate_long_video_inner(user_id: str, fiscal_year: int, db: Session) -> N
     if user is None:
         raise ValueError(f"User {user_id} が見つかりません")
 
+    # 学年計算データ
+    grade_text = _calc_grade_at_fiscal_year(
+        entrance_year=user.entrance_year,
+        fiscal_year=fiscal_year,
+    )
+
     # LongVideoレコードを取得または作成
     long_video = (
         db.query(LongVideo)
@@ -191,6 +221,7 @@ def _generate_long_video_inner(user_id: str, fiscal_year: int, db: Session) -> N
             _make_long_video_title_clip(
                 display_name=user.display_name,
                 fiscal_year=fiscal_year,
+                grade_text=grade_text,
                 base_title_mp4=TITLE_MP4,
                 dst=title_clip,
             )
