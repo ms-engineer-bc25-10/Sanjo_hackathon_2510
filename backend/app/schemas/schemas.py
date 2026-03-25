@@ -67,6 +67,8 @@ class UserResponse(BaseModel):
 
 class AdviceRequest(BaseModel):
     activity_name: str
+    location: LocationEnum
+    location_detail: Optional[str] = None
     reflection: str
     skills: Annotated[List[str], Field(min_length=1)]
     tags: List[str] = Field(default_factory=list)
@@ -85,6 +87,7 @@ class RecordCreate(BaseModel):
     user_id: UUID
     activity_date: date
     location: LocationEnum
+    location_detail: Optional[str] = None
     activity_name: str
     reflection: Optional[str] = None
     bgm_type: BgmTypeEnum = BgmTypeEnum.none
@@ -115,6 +118,7 @@ class RecordDetail(BaseModel):
     activity_name: str
     activity_date: date
     location: LocationEnum
+    location_detail: Optional[str] = None
     reflection: Optional[str] = None
     skills: Annotated[List[str], Field(min_length=1)]
     tags: List[str] = Field(default_factory=list)
