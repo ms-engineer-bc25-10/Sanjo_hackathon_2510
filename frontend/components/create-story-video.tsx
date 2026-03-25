@@ -84,7 +84,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
   }
 
   return (
-    <div className="p-6 pb-12 lg:p-8">
+    <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
         className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -137,7 +137,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
           {/* 作成ボタン */}
           <button
             onClick={handleCreate}
-            className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98]"
+            className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-tag py-4 text-base font-bold text-tag-foreground shadow-lg shadow-tag/20 transition-all hover:bg-tag/90 hover:shadow-xl hover:shadow-tag/30 active:scale-[0.98]"
           >
             {"ものがたり動画を作る"}
           </button>
