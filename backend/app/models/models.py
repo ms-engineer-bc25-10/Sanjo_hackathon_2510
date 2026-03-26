@@ -43,6 +43,7 @@ class User(Base):
     display_name = Column(String(50), nullable=False)
     school_grade = Column(Integer, nullable=True)
     class_name = Column(String(10), nullable=True)
+    entrance_year = Column(Integer, nullable=True)
     created_at = Column(TIMESTAMP)
 
 
