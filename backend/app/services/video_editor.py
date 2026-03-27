@@ -176,16 +176,32 @@ def _to_clip(
         )
     else:
         # 出力オプション -t で正確にカット（filter_complex の trim よりも信頼性が高い）
-        # max_duration が指定されている場合: 長ければカット、短ければ最終フレームで埋めて揃える
+        # max_duration が指定されている場合:
+        # 長ければカット、短ければ最終フレームで埋めて揃える
         has_audio = _has_audio_stream(src)
         src_dur = _get_duration(src)
-        logger.warning("_to_clip[video]: src=%s has_audio=%s src_dur=%.4f max_duration=%s", src, has_audio, src_dur, max_duration)
+        logger.warning(
+            "_to_clip[video]: src=%s has_audio=%s src_dur=%.4f max_duration=%s",
+            src,
+            has_audio,
+            src_dur,
+            max_duration,
+        )
         args: List[str] = ["-i", src]
         if not has_audio:
-            args += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
+            args += [
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+            ]
         if max_duration is not None:
-            # 10秒超はカット、10秒未満は最終フレームを静止したまま max_duration 秒まで補填
-            vf = f"{SCALE_FILTER},tpad=stop_mode=clone:stop=-1:stop_duration={max_duration}"
+            # 10秒超はカット、10秒未満は最終フレームを静止したまま
+            # max_duration 秒まで補填
+            vf = (
+                f"{SCALE_FILTER},"
+                f"tpad=stop_mode=clone:stop=-1:stop_duration={max_duration}"
+            )
             args += ["-t", str(max_duration), "-vf", vf]
             if has_audio:
                 args += ["-af", f"apad=whole_dur={max_duration}"]
@@ -196,14 +212,22 @@ def _to_clip(
             if not has_audio:
                 args += ["-map", "0:v", "-map", "1:a", "-shortest"]
         args += [
-            "-c:v", "libx264",
-            "-c:a", "aac",
-            "-preset", "fast",
-            "-pix_fmt", "yuv420p",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "-preset",
+            "fast",
+            "-pix_fmt",
+            "yuv420p",
             dst,
         ]
         _run_ffmpeg(args)
-        logger.warning("_to_clip[video]: dst_dur=%.4f (expected=%s)", _get_duration(dst), max_duration or src_dur)
+        logger.warning(
+            "_to_clip[video]: dst_dur=%.4f (expected=%s)",
+            _get_duration(dst),
+            max_duration or src_dur,
+        )
 
 
 def _concat_clips(clip_paths: List[str], output: str) -> None:
@@ -368,18 +392,29 @@ def _make_title_clip(title: str, dst: str) -> None:
         vf = f"{SCALE_FILTER}," + ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-framerate", "25",
-                "-loop", "1",
-                "-i", TITLE_BG_IMAGE,
-                "-f", "lavfi",
-                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-vf", vf,
-                "-frames:v", str(title_frames),
-                "-r", "25",
-                "-c:v", "libx264",
-                "-c:a", "aac",
+                "-framerate",
+                "25",
+                "-loop",
+                "1",
+                "-i",
+                TITLE_BG_IMAGE,
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-vf",
+                vf,
+                "-frames:v",
+                str(title_frames),
+                "-r",
+                "25",
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
                 "-shortest",
-                "-pix_fmt", "yuv420p",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
@@ -388,17 +423,27 @@ def _make_title_clip(title: str, dst: str) -> None:
         vf = ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-f", "lavfi",
-                "-i", f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
-                "-f", "lavfi",
-                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-vf", vf,
-                "-frames:v", str(title_frames),
-                "-r", "25",
-                "-c:v", "libx264",
-                "-c:a", "aac",
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-vf",
+                vf,
+                "-frames:v",
+                str(title_frames),
+                "-r",
+                "25",
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
                 "-shortest",
-                "-pix_fmt", "yuv420p",
+                "-pix_fmt",
+                "yuv420p",
                 dst,
             ]
         )
@@ -470,7 +515,11 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
             title_clip = os.path.join(tmpdir, "title.mp4")
             _make_title_clip(record.activity_name or "活動記録", title_clip)
             title_dur = _get_duration(title_clip)
-            logger.warning("タイトルクリップ生成: TITLE_DURATION=%s actual_dur=%.4f", TITLE_DURATION, title_dur)
+            logger.warning(
+                "タイトルクリップ生成: TITLE_DURATION=%s actual_dur=%.4f",
+                TITLE_DURATION,
+                title_dur,
+            )
             clip_paths: List[str] = [title_clip]
 
             for i, media in enumerate(media_list):
@@ -489,15 +538,25 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                     raw_size = os.path.getsize(raw)
                     probe = subprocess.run(
                         [
-                            "ffprobe", "-v", "error",
-                            "-show_entries", "format=duration,size,bit_rate:stream=codec_type,codec_name,duration,nb_frames",
-                            "-of", "json", raw,
+                            "ffprobe",
+                            "-v",
+                            "error",
+                            "-show_entries",
+                            "format=duration,size,bit_rate"
+                            ":stream=codec_type,codec_name,duration,nb_frames",
+                            "-of",
+                            "json",
+                            raw,
                         ],
-                        capture_output=True, text=True,
+                        capture_output=True,
+                        text=True,
                     )
                     logger.warning(
                         "DEBUG raw[%d]: gcs_path=%s file_size=%d\nffprobe=%s",
-                        i, media.gcs_path, raw_size, probe.stdout,
+                        i,
+                        media.gcs_path,
+                        raw_size,
+                        probe.stdout,
                     )
 
                 if media.media_type == MediaTypeEnum.process:
