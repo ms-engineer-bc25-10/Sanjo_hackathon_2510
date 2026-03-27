@@ -16,6 +16,7 @@ import {
   BookOpen,
   RefreshCw,
   RotateCcw,
+  MapPin,
 } from "lucide-react";
 import type { RecordDetail } from "@/lib/types";
 
@@ -124,9 +125,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         </div>
       </div>
 
-      {/* 日付 & タイトル */}
-      <div>
-        <span className="text-xs font-medium text-muted-foreground">
+      {/* 日付 & タイトル & 活動場所 */}
+      <div className="flex flex-col gap-2">
+        <span className="text-lg font-medium text-muted-foreground">
           {new Date(activityDate).toLocaleDateString("ja-JP", {
             year: "numeric",
             month: "long",
@@ -134,6 +135,16 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
           })}
         </span>
         <h2 className="text-lg font-bold text-foreground">{record.activity_name}</h2>
+        {/* 活動場所 & 企業名 */}
+        <div className="flex items-center gap-2 text-lg text-muted-foreground">
+          <MapPin className="h-4 w-4 shrink-0 text-primary" />
+          <span className="font-medium">
+            {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
+          </span>
+          {record.location === "local" && record.location_detail && (
+            <span className="text-foreground/70">（{record.location_detail}）</span>
+          )}
+        </div>
       </div>
 
       {/* ショート動画 */}
