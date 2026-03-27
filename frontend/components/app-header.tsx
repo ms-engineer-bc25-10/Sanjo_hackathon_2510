@@ -46,7 +46,7 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
           alt="三条ものづくりノート"
           width={400}
           height={100}
-          className="h-60 w-auto block mt-7"
+          className="h-12 w-auto block"
           priority
         />
       </button>
