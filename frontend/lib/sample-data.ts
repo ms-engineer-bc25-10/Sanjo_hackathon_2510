@@ -19,21 +19,21 @@ export const SKILLS: Skill[] = [
   { skill_id: 1, skill_name: "たたく・こねる", display_order: 1 },
   { skill_id: 2, skill_name: "熱する・冷やす", display_order: 2 },
   { skill_id: 3, skill_name: "切る", display_order: 3 },
-  { skill_id: 4, skill_name: "削る・みがく", display_order: 4 },
+  { skill_id: 4, skill_name: "けずる・みがく", display_order: 4 },
   { skill_id: 5, skill_name: "つなげる・組み立て", display_order: 5 },
-  { skill_id: 6, skill_name: "描く・塗る", display_order: 6 },
+  { skill_id: 6, skill_name: "えがく・ぬる", display_order: 6 },
 ];
 
 // --- タグ一覧 ---
 export const TAGS: Tag[] = [
-  { tag_id: 1, tag_name: "#匠の技", display_order: 1 },
+  { tag_id: 1, tag_name: "#たくみの技", display_order: 1 },
   { tag_id: 2, tag_name: "#工夫した", display_order: 2 },
   { tag_id: 3, tag_name: "#苦労した", display_order: 3 },
   { tag_id: 4, tag_name: "#失敗から学んだ", display_order: 4 },
-  { tag_id: 5, tag_name: "#一緒にやった", display_order: 5 },
+  { tag_id: 5, tag_name: "#チームワーク", display_order: 5 },
   { tag_id: 6, tag_name: "#最後までやりぬいた", display_order: 6 },
   { tag_id: 7, tag_name: "#こだわり派", display_order: 7 },
-  { tag_id: 8, tag_name: "#丁寧", display_order: 8 },
+  { tag_id: 8, tag_name: "#ていねい", display_order: 8 },
   { tag_id: 9, tag_name: "#新発見", display_order: 9 },
   { tag_id: 10, tag_name: "#お気に入り", display_order: 10 },
 ];
@@ -67,8 +67,8 @@ export const SAMPLE_EXPERIENCES_FOR_VIDEO: {
   },
   {
     activityLocation: "地域",
-    skills: ["切る", "削る・みがく"],
-    tags: ["#匠の技", "#丁寧"],
+    skills: ["切る", "けずる・みがく"],
+    tags: ["#たくみの技", "#ていねい"],
   },
 ];
 

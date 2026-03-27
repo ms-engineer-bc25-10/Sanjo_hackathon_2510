@@ -44,9 +44,9 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
         <Image
           src="/logo.png"
           alt="三条ものづくりノート"
-          width={400}
-          height={100}
-          className="h-12 w-auto block"
+          width={1302}
+          height={246}
+          style={{ height: "65px", width: "auto" }}
           priority
         />
       </button>

@@ -40,7 +40,7 @@ const skillNameToIcon: Record<string, string> = {
   "たたく・こねる": "Hammer",
   "熱する・冷やす": "Flame",
   切る: "Scissors",
-  "削る・みがく": "Sparkles",
+  "けずる・みがく": "Sparkles",
   "つなげる・組み立て": "Puzzle",
   "描く・塗る": "Paintbrush",
 };
