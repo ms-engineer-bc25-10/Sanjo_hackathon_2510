@@ -109,6 +109,7 @@ export type LocationCount = {
 export type LongVideo = {
   status: VideoStatus;
   video_url?: string | null;
+  thumbnail_url?: string | null;
   fiscal_year?: number | null;
   location_counts?: LocationCount | null;
   top_skills?: string[] | null;

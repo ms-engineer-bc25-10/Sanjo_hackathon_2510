@@ -187,6 +187,7 @@ class LocationCount(BaseModel):
 class LongVideoResponse(BaseModel):
     status: VideoStatusEnum
     video_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
     fiscal_year: Optional[int] = None
     location_counts: Optional[LocationCount] = None
     top_skills: Optional[List[str]] = None
