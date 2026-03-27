@@ -169,51 +169,47 @@ def _to_clip(
                 "libx264",
                 "-c:a",
                 "aac",
-                "-shortest",
                 "-pix_fmt",
                 "yuv420p",
                 dst,
             ]
         )
     else:
-        # filter_complex 内で trim/atrim を使うことで正確にカット
+        # 出力オプション -t で正確にカット（filter_complex の trim よりも信頼性が高い）
+        # max_duration が指定されている場合: 長ければカット、短ければ最終フレームで埋めて揃える
+        has_audio = _has_audio_stream(src)
+        src_dur = _get_duration(src)
+        logger.warning("_to_clip[video]: src=%s has_audio=%s src_dur=%.4f max_duration=%s", src, has_audio, src_dur, max_duration)
+        args: List[str] = ["-i", src]
+        if not has_audio:
+            args += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
         if max_duration is not None:
-            vf = (
-                f"[0:v]trim=duration={max_duration},setpts=PTS-STARTPTS,"
-                f"{SCALE_FILTER}[v];"
-                f"[1:a]atrim=duration={max_duration},asetpts=PTS-STARTPTS[a]"
-            )
+            # 10秒超はカット、10秒未満は最終フレームを静止したまま max_duration 秒まで補填
+            vf = f"{SCALE_FILTER},tpad=stop_mode=clone:stop=-1:stop_duration={max_duration}"
+            args += ["-t", str(max_duration), "-vf", vf]
+            if has_audio:
+                args += ["-af", f"apad=whole_dur={max_duration}"]
+            else:
+                args += ["-map", "0:v", "-map", "1:a"]
         else:
-            vf = f"[0:v]{SCALE_FILTER}[v];[1:a]anull[a]"
-        _run_ffmpeg(
-            [
-                "-i",
-                src,
-                "-f",
-                "lavfi",
-                "-i",
-                "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-filter_complex",
-                vf,
-                "-map",
-                "[v]",
-                "-map",
-                "[a]",
-                "-c:v",
-                "libx264",
-                "-c:a",
-                "aac",
-                "-preset",
-                "fast",
-                "-pix_fmt",
-                "yuv420p",
-                dst,
-            ]
-        )
+            args += ["-vf", SCALE_FILTER]
+            if not has_audio:
+                args += ["-map", "0:v", "-map", "1:a", "-shortest"]
+        args += [
+            "-c:v", "libx264",
+            "-c:a", "aac",
+            "-preset", "fast",
+            "-pix_fmt", "yuv420p",
+            dst,
+        ]
+        _run_ffmpeg(args)
+        logger.warning("_to_clip[video]: dst_dur=%.4f (expected=%s)", _get_duration(dst), max_duration or src_dur)
 
 
 def _concat_clips(clip_paths: List[str], output: str) -> None:
     """複数クリップを順番に結合（concat filter 使用・異なるfpsに対応）"""
+    for i, p in enumerate(clip_paths):
+        logger.warning("_concat_clips: clip[%d]=%s dur=%.4f", i, p, _get_duration(p))
     n = len(clip_paths)
     inputs: List[str] = []
     for p in clip_paths:
@@ -364,30 +360,26 @@ def _make_title_clip(title: str, dst: str) -> None:
         )
 
     # 背景画像あり → scale+pad で 480x854 に合わせてからテキストを重ねる
+    # 25fps で TITLE_DURATION 秒分のフレーム数を厳密に指定する
+    title_frames = int(TITLE_DURATION * 25)
+
     use_image = Path(TITLE_BG_IMAGE).exists()
     if use_image:
         vf = f"{SCALE_FILTER}," + ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-loop",
-                "1",
-                "-i",
-                TITLE_BG_IMAGE,
-                "-f",
-                "lavfi",
-                "-i",
-                "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-t",
-                str(TITLE_DURATION),
-                "-vf",
-                vf,
-                "-c:v",
-                "libx264",
-                "-c:a",
-                "aac",
+                "-framerate", "25",
+                "-loop", "1",
+                "-i", TITLE_BG_IMAGE,
+                "-f", "lavfi",
+                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-vf", vf,
+                "-frames:v", str(title_frames),
+                "-r", "25",
+                "-c:v", "libx264",
+                "-c:a", "aac",
                 "-shortest",
-                "-pix_fmt",
-                "yuv420p",
+                "-pix_fmt", "yuv420p",
                 dst,
             ]
         )
@@ -396,25 +388,17 @@ def _make_title_clip(title: str, dst: str) -> None:
         vf = ",".join(drawtext_filters)
         _run_ffmpeg(
             [
-                "-f",
-                "lavfi",
-                "-i",
-                f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
-                "-f",
-                "lavfi",
-                "-i",
-                "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-t",
-                str(TITLE_DURATION),
-                "-vf",
-                vf,
-                "-c:v",
-                "libx264",
-                "-c:a",
-                "aac",
+                "-f", "lavfi",
+                "-i", f"color=c={TITLE_BG_COLOR}:size=1280x720:rate=25",
+                "-f", "lavfi",
+                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-vf", vf,
+                "-frames:v", str(title_frames),
+                "-r", "25",
+                "-c:v", "libx264",
+                "-c:a", "aac",
                 "-shortest",
-                "-pix_fmt",
-                "yuv420p",
+                "-pix_fmt", "yuv420p",
                 dst,
             ]
         )
@@ -485,6 +469,8 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
             # タイトルクリップを先頭に追加
             title_clip = os.path.join(tmpdir, "title.mp4")
             _make_title_clip(record.activity_name or "活動記録", title_clip)
+            title_dur = _get_duration(title_clip)
+            logger.warning("タイトルクリップ生成: TITLE_DURATION=%s actual_dur=%.4f", TITLE_DURATION, title_dur)
             clip_paths: List[str] = [title_clip]
 
             for i, media in enumerate(media_list):
@@ -497,6 +483,22 @@ def _generate_short_video_inner(record_id: str, db: Session) -> None:
                 raw = os.path.join(tmpdir, f"raw_{i}{ext}")
                 clip = os.path.join(tmpdir, f"clip_{i}.mp4")
                 _download_from_gcs(media.gcs_path, raw)
+
+                if media.media_type == MediaTypeEnum.process:
+                    # ダウンロードした rawファイルの詳細情報をログ出力
+                    raw_size = os.path.getsize(raw)
+                    probe = subprocess.run(
+                        [
+                            "ffprobe", "-v", "error",
+                            "-show_entries", "format=duration,size,bit_rate:stream=codec_type,codec_name,duration,nb_frames",
+                            "-of", "json", raw,
+                        ],
+                        capture_output=True, text=True,
+                    )
+                    logger.warning(
+                        "DEBUG raw[%d]: gcs_path=%s file_size=%d\nffprobe=%s",
+                        i, media.gcs_path, raw_size, probe.stdout,
+                    )
 
                 if media.media_type == MediaTypeEnum.process:
                     max_dur = 10.0
