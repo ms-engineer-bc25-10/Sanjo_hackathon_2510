@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Hammer, Menu, User, Settings, HelpCircle, LogOut, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, User, Settings, HelpCircle, LogOut, X } from "lucide-react";
 
 interface AppHeaderProps {
   onNavigate: (page: string) => void;
@@ -31,7 +32,7 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
   ];
 
   return (
-    <header className="relative flex min-h-16 items-center justify-between bg-sidebar px-6 lg:px-8">
+    <header className="relative flex h-16 items-center justify-between bg-sidebar px-6 lg:px-8">
       {/* ロゴ = ホームボタン */}
       <button
         onClick={() => {
@@ -40,10 +41,7 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
         }}
         className="flex items-center gap-3 rounded-lg transition-opacity hover:opacity-80"
       >
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-accent">
-          <Hammer className="h-4 w-4 text-sidebar-accent-foreground" />
-        </div>
-        <h1 className="text-sm font-bold text-sidebar-primary">{"三条ものづくりノート"}</h1>
+        <Image src="/logo.png" alt="三条ものづくりノート" width={400} height={100} className="h-60 w-auto block mt-7" priority />
       </button>
 
       {/* ハンバーガーメニュー */}
