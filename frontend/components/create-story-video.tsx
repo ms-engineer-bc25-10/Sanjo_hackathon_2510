@@ -146,7 +146,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
     <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-4 py-2 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
       >
         <ArrowLeft className="h-4 w-4" />
         {"戻る"}
@@ -171,7 +171,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
                 id="year-select"
                 value={selectedYear ?? ""}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none"
+                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-tag-light-foreground focus:outline-none"
               >
                 {fiscalYears.map((year) => (
                   <option key={year} value={year}>
