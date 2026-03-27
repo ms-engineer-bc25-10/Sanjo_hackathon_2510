@@ -127,16 +127,16 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
 
       {/* 日付 & タイトル & 活動場所 */}
       <div className="flex flex-col gap-2">
-        <span className="text-lg font-medium text-muted-foreground">
+        <span className="text-2xl font-medium text-muted-foreground">
           {new Date(activityDate).toLocaleDateString("ja-JP", {
             year: "numeric",
             month: "long",
             day: "numeric",
           })}
         </span>
-        <h2 className="text-lg font-bold text-foreground">{record.activity_name}</h2>
+        <h2 className="text-2xl font-bold text-foreground">{record.activity_name}</h2>
         {/* 活動場所 & 企業名 */}
-        <div className="flex items-center gap-2 text-lg text-muted-foreground">
+        <div className="flex items-center gap-2 text-2xl text-muted-foreground">
           <MapPin className="h-4 w-4 shrink-0 text-primary" />
           <span className="font-medium">
             {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
@@ -176,14 +176,14 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       </div>
 
       {/* 使ったわざ & タグ（横並び） */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="w-1/2 mx-auto grid grid-cols-2 gap-3">
         {/* 使ったわざ */}
         <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
               <Wrench className="h-3 w-3 text-primary" />
             </div>
-            <span className="text-xs font-bold">{"使ったわざ"}</span>
+            <span className="text-2xl font-bold">{"使ったわざ"}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {record.skills.map((skillLabel) => {
@@ -192,7 +192,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
               return (
                 <span
                   key={skillLabel}
-                  className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2 py-1 text-xs font-bold text-primary"
+                  className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2 py-1 text-2xl font-bold text-primary"
                 >
                   <Icon className="h-3 w-3" />
                   {skillLabel}
@@ -208,13 +208,13 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-chart-4/10">
               <Tag className="h-3 w-3 text-chart-4" />
             </div>
-            <span className="text-xs font-bold">{"タグ"}</span>
+            <span className="text-2xl font-bold">{"タグ"}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {record.tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex w-fit rounded-full bg-accent/10 px-2.5 py-1 text-xs font-bold text-accent"
+                className="inline-flex w-fit rounded-full bg-accent/10 px-2.5 py-1 text-2xl font-bold text-accent"
               >
                 {tag}
               </span>
@@ -225,14 +225,14 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
 
       {/* 感想 */}
       {record.reflection && (
-        <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
+        <div className="w-1/2 mx-auto rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
           <div className="mb-1.5 flex items-center gap-1.5">
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10">
               <Target className="h-3 w-3 text-accent" />
             </div>
-            <span className="text-xs font-bold text-muted-foreground">{"感想"}</span>
+            <span className="text-2xl font-bold text-muted-foreground">{"感想"}</span>
           </div>
-          <p className="text-sm leading-relaxed text-card-foreground/80">{record.reflection}</p>
+          <p className="text-2xl leading-relaxed text-card-foreground/80">{record.reflection}</p>
         </div>
       )}
     </div>
