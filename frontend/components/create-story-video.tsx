@@ -120,15 +120,15 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
           <Image
             src="/v4.gif"
             alt="しばちゃんがたくみのわざを使って動画を編集しています"
-            width={200}
-            height={200}
+            width={192}
+            height={192}
             unoptimized
-            className="rounded-2xl"
+            className="h-48 w-auto object-contain"
           />
-          <h3 className="text-xl font-bold text-yellow-400">{"しばちゃんがたくみのわざを使って動画を編集しています..."}</h3>
-          <p className="text-sm text-white/80">
-            {"1年分の体験まとめ動画を作成しています"}
-          </p>
+          <h3 className="text-xl font-bold text-yellow-400">
+            {"しばちゃんがたくみのわざを使って動画を編集しています..."}
+          </h3>
+          <p className="text-sm text-white/80">{"1年分の体験まとめ動画を作成しています"}</p>
           <div className="w-64">
             <Progress value={Math.min(progress, 100)} className="h-3" />
             <p className="mt-2 text-center text-sm font-semibold text-yellow-400">
