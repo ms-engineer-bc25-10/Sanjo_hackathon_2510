@@ -10,6 +10,7 @@ import { StoryVideoDetail } from "@/components/story-video-detail";
 import { CreateStoryVideo } from "@/components/create-story-video";
 import { HomeTabs } from "@/components/home-tabs";
 import { DEMO_USER, SAMPLE_RECORD_DETAIL } from "@/lib/sample-data";
+import { getLongVideo } from "@/lib/api";
 import type { RecordDetail, RecordSummary, LongVideo } from "@/lib/types";
 
 type Page = "home" | "record";
@@ -149,7 +150,14 @@ export default function MonozukuriApp() {
               />
             ) : (
               <SummaryView
-                onSelectVideo={(video) => setSelectedVideo(video)}
+                onSelectVideo={async (fiscalYear) => {
+                  try {
+                    const video = await getLongVideo(DEMO_USER.user_id, fiscalYear);
+                    setSelectedVideo(video);
+                  } catch {
+                    // 取得失敗時は何もしない
+                  }
+                }}
                 onCreateVideo={() => setIsCreatingVideo(true)}
               />
             )}
