@@ -52,6 +52,7 @@ export type RecordDetail = {
   activity_name: string;
   activity_date: string;
   location: Location;
+  location_detail?: string | null; 
   reflection: string | null;
   skills: string[];
   tags: string[];
