@@ -195,3 +195,13 @@ class LongVideoResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class LongVideoListItem(BaseModel):
+    fiscal_year: int
+    thumbnail_url: Optional[str] = None
+    status: VideoStatusEnum
+    total_experiences: int = 0
+
+    class Config:
+        from_attributes = True

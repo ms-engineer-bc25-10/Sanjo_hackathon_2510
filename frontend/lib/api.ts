@@ -13,6 +13,7 @@ import type {
   Media,
   ShortVideo,
   LongVideo,
+  LongVideoListItem,
 } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -128,6 +129,11 @@ export async function generateLongVideo(
     method: "POST",
     body: JSON.stringify({ fiscal_year: fiscalYear }),
   });
+}
+
+// GET /users/{user_id}/long-videos/list
+export async function getLongVideos(userId: string): Promise<LongVideoListItem[]> {
+  return request<LongVideoListItem[]>(`/users/${userId}/long-videos/list`);
 }
 
 // GET /users/{user_id}/long-videos?fiscal_year=2025

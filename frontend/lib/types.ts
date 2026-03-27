@@ -115,3 +115,10 @@ export type LongVideo = {
   top_skills?: string[] | null;
   top_tags?: string[] | null;
 };
+
+export type LongVideoListItem = {
+  fiscal_year: number;
+  thumbnail_url?: string | null;
+  status: VideoStatus;
+  total_experiences: number;
+};
