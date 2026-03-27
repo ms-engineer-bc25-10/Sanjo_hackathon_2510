@@ -41,6 +41,11 @@ export async function getUser(userId: string): Promise<User> {
 // 2. 体験記録
 // =====================
 
+// GET /users/{user_id}/fiscal-years
+export async function getFiscalYears(userId: string): Promise<number[]> {
+  return request<number[]>(`/users/${userId}/fiscal-years`);
+}
+
 // GET /records?user_id=xxx&fiscal_year=2025
 export async function getRecords(userId: string, fiscalYear: number): Promise<RecordSummary[]> {
   return request<RecordSummary[]>(`/records?user_id=${userId}&fiscal_year=${fiscalYear}`);

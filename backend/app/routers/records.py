@@ -2,6 +2,7 @@ from datetime import date, datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import distinct
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -71,6 +72,20 @@ def create_record(body: RecordCreate, db: Session = Depends(get_db)):
 # ----------------------
 # GET /records（体験記録一覧を取得）
 # ----------------------
+# ----------------------
+# GET /users/{user_id}/fiscal-years（ユーザーの年度一覧を取得）
+# ----------------------
+@router.get("/users/{user_id}/fiscal-years", response_model=List[int])
+def get_fiscal_years(user_id: str, db: Session = Depends(get_db)):
+    rows = (
+        db.query(distinct(Record.fiscal_year))
+        .filter(Record.user_id == user_id)
+        .order_by(Record.fiscal_year.desc())
+        .all()
+    )
+    return [row[0] for row in rows]
+
+
 @router.get("/records", response_model=List[RecordListItem])
 def get_records(
     user_id: str,

@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_USER } from "@/lib/sample-data";
+import { getFiscalYears } from "@/lib/api";
 import type { LongVideo } from "@/lib/types";
 
 interface CreateStoryVideoProps {
@@ -12,10 +13,9 @@ interface CreateStoryVideoProps {
   onComplete: (video: LongVideo) => void;
 }
 
-const yearOptions = ["2024年度", "2025年度"];
-
 export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) {
-  const [selectedYear, setSelectedYear] = useState(yearOptions[0]);
+  const [fiscalYears, setFiscalYears] = useState<number[]>([]);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -33,7 +33,8 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
   };
 
   const handleCreate = async () => {
-    const fiscalYear = parseInt(selectedYear.replace("年度", ""));
+    if (selectedYear === null) return;
+    const fiscalYear = selectedYear;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
     setIsGenerating(true);
@@ -89,6 +90,13 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
       alert(e instanceof Error ? e.message : "動画生成のリクエストに失敗しました");
     }
   };
+
+  useEffect(() => {
+    getFiscalYears(DEMO_USER.user_id).then((years) => {
+      setFiscalYears(years);
+      if (years.length > 0) setSelectedYear(years[0]);
+    });
+  }, []);
 
   useEffect(() => {
     return () => stopPolling();
@@ -161,13 +169,13 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
             <div className="relative">
               <select
                 id="year-select"
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+                value={selectedYear ?? ""}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
                 className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none"
               >
-                {yearOptions.map((year) => (
+                {fiscalYears.map((year) => (
                   <option key={year} value={year}>
-                    {year}
+                    {year}年度
                   </option>
                 ))}
               </select>
