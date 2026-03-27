@@ -2,32 +2,32 @@
 
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { getLongVideo } from "@/lib/api";
+import { getLongVideos } from "@/lib/api";
 import { DEMO_USER } from "@/lib/sample-data";
-import type { LongVideo } from "@/lib/types";
+import type { LongVideoListItem } from "@/lib/types";
 
 
 interface SummaryViewProps {
-  onSelectVideo: (video: LongVideo) => void;
+  onSelectVideo: (fiscalYear: number) => void;
   onCreateVideo: () => void;
 }
 
 export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) {
-  const [longVideo, setLongVideo] = useState<LongVideo | null>(null);
+  const [longVideos, setLongVideos] = useState<LongVideoListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchLongVideo = async () => {
+    const fetchLongVideos = async () => {
       try {
-        const data = await getLongVideo(DEMO_USER.user_id, 2025);
-        setLongVideo(data);
+        const data = await getLongVideos(DEMO_USER.user_id);
+        setLongVideos(data);
       } catch {
-        setLongVideo(null);
+        setLongVideos([]);
       } finally {
         setIsLoading(false);
       }
     };
-    fetchLongVideo();
+    fetchLongVideos();
   }, []);
 
   return (
@@ -40,9 +40,15 @@ export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) 
         <NewStoryVideoCard onClick={onCreateVideo} />
         {isLoading ? (
           <p className="text-sm text-muted-foreground">{"読み込み中..."}</p>
-        ) : longVideo ? (
-          <LongVideoCard video={longVideo} onSelect={onSelectVideo} />
-        ) : null}
+        ) : (
+          longVideos.map((video) => (
+            <LongVideoCard
+              key={video.fiscal_year}
+              video={video}
+              onSelect={() => onSelectVideo(video.fiscal_year)}
+            />
+          ))
+        )}
       </div>
     </div>
   );
@@ -52,12 +58,12 @@ function LongVideoCard({
   video,
   onSelect,
 }: {
-  video: LongVideo;
-  onSelect: (video: LongVideo) => void;
+  video: LongVideoListItem;
+  onSelect: () => void;
 }) {
   return (
     <button
-      onClick={() => onSelect(video)}
+      onClick={onSelect}
       className="group flex flex-col overflow-hidden rounded-2xl border-2 border-border bg-card shadow-sm transition-all hover:border-tag-light-foreground hover:shadow-lg hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -72,7 +78,7 @@ function LongVideoCard({
       <div className="flex items-center justify-center bg-white pt-0 pb-4 -mt-2">
         <span className="text-base font-bold" style={{ color: "#3d2000" }}>
           {"体験数："}
-          {video.location_counts?.total ?? 0}
+          {video.total_experiences}
         </span>
       </div>
     </button>
