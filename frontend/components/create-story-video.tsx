@@ -59,7 +59,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
       <div className="flex flex-1 flex-col items-center justify-center p-8">
         <div className="flex w-full max-w-md flex-col items-center gap-6">
           <Image
-            src="/chicken-animation.gif.gif"
+            src="/v3.gif"
             alt="AIが動画を編集中"
             width={200}
             height={200}
