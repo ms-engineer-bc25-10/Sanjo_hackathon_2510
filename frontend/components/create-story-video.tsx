@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_USER } from "@/lib/sample-data";
+import type { LongVideo } from "@/lib/types";
+
 interface CreateStoryVideoProps {
   onBack: () => void;
-  onComplete: (videoId: string) => void;
+  onComplete: (video: LongVideo) => void;
 }
 
 const yearOptions = ["2024年度", "2025年度"];
@@ -16,6 +18,19 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
   const [selectedYear, setSelectedYear] = useState(yearOptions[0]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopPolling = () => {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    }
+    if (progressRef.current) {
+      clearInterval(progressRef.current);
+      progressRef.current = null;
+    }
+  };
 
   const handleCreate = async () => {
     const fiscalYear = parseInt(selectedYear.replace("年度", ""));
@@ -31,17 +46,53 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
         body: JSON.stringify({ fiscal_year: fiscalYear }),
       });
       if (!res.ok) throw new Error("動画生成のリクエストに失敗しました");
-      setProgress(100);
-      setTimeout(() => {
-        setIsGenerating(false);
-        onComplete("");
-      }, 500);
+
+      setProgress(20);
+
+      // プログレスバーをゆっくり進める（20% → 90%）
+      progressRef.current = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 90) return prev;
+          return prev + Math.random() * 2;
+        });
+      }, 1500);
+
+      // 動画完成をポーリング（3秒ごと）
+      pollingRef.current = setInterval(async () => {
+        try {
+          const pollRes = await fetch(
+            `${apiUrl}/users/${DEMO_USER.user_id}/long-videos?fiscal_year=${fiscalYear}`
+          );
+          if (!pollRes.ok) return;
+          const video: LongVideo = await pollRes.json();
+          if (video.status === "done") {
+            stopPolling();
+            setProgress(100);
+            setTimeout(() => {
+              setIsGenerating(false);
+              onComplete(video);
+            }, 500);
+          } else if (video.status === "failed") {
+            stopPolling();
+            setIsGenerating(false);
+            setProgress(0);
+            alert("動画生成に失敗しました。もう一度お試しください。");
+          }
+        } catch {
+          // ポーリングエラーは無視して継続
+        }
+      }, 3000);
     } catch (e) {
+      stopPolling();
       setIsGenerating(false);
       setProgress(0);
       alert(e instanceof Error ? e.message : "動画生成のリクエストに失敗しました");
     }
   };
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, []);
 
   useEffect(() => {
     if (!isGenerating) return;

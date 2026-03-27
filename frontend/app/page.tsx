@@ -96,8 +96,9 @@ export default function MonozukuriApp() {
       return (
         <CreateStoryVideo
           onBack={handleBack}
-          onComplete={() => {
+          onComplete={(video) => {
             setIsCreatingVideo(false);
+            setSelectedVideo(video);
           }}
         />
       );
