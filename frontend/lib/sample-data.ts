@@ -67,8 +67,8 @@ export const SAMPLE_EXPERIENCES_FOR_VIDEO: {
   },
   {
     activityLocation: "地域",
-    skills: ["切る", "削る・みがく"],
-    tags: ["#匠の技", "#丁寧"],
+    skills: ["切る", "けずる・みがく"],
+    tags: ["#たくみの技", "#ていねい"],
   },
 ];
 

@@ -284,7 +284,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/v3.gif"
-            alt="しばちゃんが匠のわざを使って動画を編集しています"
+            alt="しばちゃんがたくみのわざを使って動画を編集しています"
             className="h-48 w-auto object-contain"
           />
           <h3 className="text-xl font-bold text-yellow-400">
