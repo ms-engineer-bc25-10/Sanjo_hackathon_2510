@@ -39,7 +39,7 @@ const tagOptions = TAGS.map((t) => t.tag_name);
 
 interface RecordViewProps {
   onBack: () => void;
-  onSave: () => void;
+  onSave: (recordId: string) => void;
 }
 
 const skillIcons: Record<string, React.ElementType> = {
@@ -258,7 +258,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       setSaveProgress(100);
       setTimeout(() => {
         setIsSaving(false);
-        onSave();
+        onSave(record_id);
       }, 500);
     } catch (e) {
       setIsSaving(false);
