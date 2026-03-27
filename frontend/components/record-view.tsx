@@ -94,6 +94,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const [activityLocation, setActivityLocation] = useState<ActivityLocation>(null);
+  const [locationDetail, setLocationDetail] = useState("");
   const [aiFeedback, setAiFeedback] = useState("");
   const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
   const [selectedBgm, setSelectedBgm] = useState<BgmOption>("なし");
@@ -208,6 +209,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           user_id: DEMO_USER.user_id,
           activity_date: date,
           location: locationMap[activityLocation!],
+          location_detail: activityLocation === "地域" ? locationDetail || null : null,
           activity_name: title,
           reflection: impression || null,
           bgm_type: bgmMap[selectedBgm],
@@ -453,6 +455,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 </button>
               ))}
             </div>
+
+            {/* 地域を選んだときだけ表示 */}
+            {activityLocation === "地域" && (
+              <div className="mt-3">
+                <input
+                  type="text"
+                  maxLength={30}
+                  value={locationDetail}
+                  onChange={(e) => setLocationDetail(e.target.value)}
+                  placeholder="企業名、施設名、イベント名のどれか一つを入力してね！"
+                  className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
+                />
+              </div>
+            )}
           </div>
 
           {/* わざ選択 */}
