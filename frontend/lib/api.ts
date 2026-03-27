@@ -13,6 +13,7 @@ import type {
   Media,
   ShortVideo,
   LongVideo,
+  LongVideoListItem,
 } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -39,6 +40,11 @@ export async function getUser(userId: string): Promise<User> {
 // =====================
 // 2. 体験記録
 // =====================
+
+// GET /users/{user_id}/fiscal-years
+export async function getFiscalYears(userId: string): Promise<number[]> {
+  return request<number[]>(`/users/${userId}/fiscal-years`);
+}
 
 // GET /records?user_id=xxx&fiscal_year=2025
 export async function getRecords(userId: string, fiscalYear: number): Promise<RecordSummary[]> {
@@ -128,6 +134,11 @@ export async function generateLongVideo(
     method: "POST",
     body: JSON.stringify({ fiscal_year: fiscalYear }),
   });
+}
+
+// GET /users/{user_id}/long-videos/list
+export async function getLongVideos(userId: string): Promise<LongVideoListItem[]> {
+  return request<LongVideoListItem[]>(`/users/${userId}/long-videos/list`);
 }
 
 // GET /users/{user_id}/long-videos?fiscal_year=2025

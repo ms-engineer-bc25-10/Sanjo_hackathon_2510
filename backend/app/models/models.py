@@ -147,6 +147,7 @@ class LongVideo(Base):
     )
     fiscal_year = Column(Integer, nullable=False)
     gcs_path = Column(Text, nullable=True)
+    thumbnail_url = Column(Text, nullable=True)
     status = Column(Enum(VideoStatusEnum), default=VideoStatusEnum.pending)
     error_message = Column(Text, nullable=True)
     created_at = Column(TIMESTAMP)

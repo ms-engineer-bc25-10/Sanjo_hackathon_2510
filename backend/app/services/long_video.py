@@ -227,6 +227,24 @@ def _generate_long_video_inner(user_id: str, fiscal_year: int, db: Session) -> N
             )
             clip_paths.append(title_clip)
 
+            # サムネイル生成（タイトルクリップの0.5秒目を切り出し）
+            thumbnail_path = os.path.join(tmpdir, "thumbnail.jpg")
+            _run_ffmpeg(
+                [
+                    "-i",
+                    title_clip,
+                    "-ss",
+                    "0.5",
+                    "-vframes",
+                    "1",
+                    "-q:v",
+                    "2",
+                    thumbnail_path,
+                ]
+            )
+            thumbnail_dest = f"long_videos/{user_id}/{fiscal_year}/thumbnail.jpg"
+            thumbnail_url = _upload_to_gcs(thumbnail_path, thumbnail_dest)
+
             # ショート動画（横型に変換）
             for i, sv in enumerate(short_videos):
                 raw_path = os.path.join(tmpdir, f"short_raw_{i}.mp4")
@@ -249,6 +267,7 @@ def _generate_long_video_inner(user_id: str, fiscal_year: int, db: Session) -> N
             gcs_url = _upload_to_gcs(concat_path, dest)
 
         long_video.gcs_path = gcs_url
+        long_video.thumbnail_url = thumbnail_url
         long_video.status = VideoStatusEnum.done
         long_video.updated_at = datetime.now()
         db.commit()

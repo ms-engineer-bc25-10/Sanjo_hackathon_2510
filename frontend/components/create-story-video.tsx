@@ -1,24 +1,40 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_USER } from "@/lib/sample-data";
+import { getFiscalYears } from "@/lib/api";
+import type { LongVideo } from "@/lib/types";
+
 interface CreateStoryVideoProps {
   onBack: () => void;
-  onComplete: (videoId: string) => void;
+  onComplete: (video: LongVideo) => void;
 }
 
-const yearOptions = ["2024年度", "2025年度"];
-
 export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) {
-  const [selectedYear, setSelectedYear] = useState(yearOptions[0]);
+  const [fiscalYears, setFiscalYears] = useState<number[]>([]);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopPolling = () => {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    }
+    if (progressRef.current) {
+      clearInterval(progressRef.current);
+      progressRef.current = null;
+    }
+  };
 
   const handleCreate = async () => {
-    const fiscalYear = parseInt(selectedYear.replace("年度", ""));
+    if (selectedYear === null) return;
+    const fiscalYear = selectedYear;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
     setIsGenerating(true);
@@ -31,17 +47,60 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
         body: JSON.stringify({ fiscal_year: fiscalYear }),
       });
       if (!res.ok) throw new Error("動画生成のリクエストに失敗しました");
-      setProgress(100);
-      setTimeout(() => {
-        setIsGenerating(false);
-        onComplete("");
-      }, 500);
+
+      setProgress(20);
+
+      // プログレスバーをゆっくり進める（20% → 90%）
+      progressRef.current = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 90) return prev;
+          return prev + Math.random() * 2;
+        });
+      }, 1500);
+
+      // 動画完成をポーリング（3秒ごと）
+      pollingRef.current = setInterval(async () => {
+        try {
+          const pollRes = await fetch(
+            `${apiUrl}/users/${DEMO_USER.user_id}/long-videos?fiscal_year=${fiscalYear}`
+          );
+          if (!pollRes.ok) return;
+          const video: LongVideo = await pollRes.json();
+          if (video.status === "done") {
+            stopPolling();
+            setProgress(100);
+            setTimeout(() => {
+              setIsGenerating(false);
+              onComplete(video);
+            }, 500);
+          } else if (video.status === "failed") {
+            stopPolling();
+            setIsGenerating(false);
+            setProgress(0);
+            alert("動画生成に失敗しました。もう一度お試しください。");
+          }
+        } catch {
+          // ポーリングエラーは無視して継続
+        }
+      }, 3000);
     } catch (e) {
+      stopPolling();
       setIsGenerating(false);
       setProgress(0);
       alert(e instanceof Error ? e.message : "動画生成のリクエストに失敗しました");
     }
   };
+
+  useEffect(() => {
+    getFiscalYears(DEMO_USER.user_id).then((years) => {
+      setFiscalYears(years);
+      if (years.length > 0) setSelectedYear(years[0]);
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, []);
 
   useEffect(() => {
     if (!isGenerating) return;
@@ -59,7 +118,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
       <div className="flex flex-1 flex-col items-center justify-center p-8">
         <div className="flex w-full max-w-md flex-col items-center gap-6">
           <Image
-            src="/chicken-animation.gif.gif"
+            src="/v3.gif"
             alt="AIが動画を編集中"
             width={200}
             height={200}
@@ -87,7 +146,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
     <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-4 py-2 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
       >
         <ArrowLeft className="h-4 w-4" />
         {"戻る"}
@@ -110,13 +169,13 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
             <div className="relative">
               <select
                 id="year-select"
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none"
+                value={selectedYear ?? ""}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-tag-light-foreground focus:outline-none"
               >
-                {yearOptions.map((year) => (
+                {fiscalYears.map((year) => (
                   <option key={year} value={year}>
-                    {year}
+                    {year}年度
                   </option>
                 ))}
               </select>
