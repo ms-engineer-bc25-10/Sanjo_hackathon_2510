@@ -17,11 +17,49 @@ from app.schemas.schemas import (
     LocationCount,
     LongVideoGenerateRequest,
     LongVideoGenerateResponse,
+    LongVideoListItem,
     LongVideoResponse,
 )
 from app.services.long_video import generate_long_video
 
 router = APIRouter()
+
+
+# ----------------------
+# GET /users/{user_id}/long-videos/list ものがたり動画一覧取得
+# ----------------------
+@router.get("/users/{user_id}/long-videos/list", response_model=list[LongVideoListItem])
+def list_long_videos(user_id: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="ユーザーが見つかりません")
+
+    long_videos = (
+        db.query(LongVideo)
+        .filter(
+            LongVideo.user_id == user_id,
+            LongVideo.status == VideoStatusEnum.done,
+        )
+        .order_by(LongVideo.fiscal_year.desc())
+        .all()
+    )
+
+    result = []
+    for lv in long_videos:
+        total = (
+            db.query(Record)
+            .filter(Record.user_id == user_id, Record.fiscal_year == lv.fiscal_year)
+            .count()
+        )
+        result.append(
+            LongVideoListItem(
+                fiscal_year=lv.fiscal_year,
+                thumbnail_url=lv.thumbnail_url,
+                status=lv.status,
+                total_experiences=total,
+            )
+        )
+    return result
 
 
 # ----------------------
