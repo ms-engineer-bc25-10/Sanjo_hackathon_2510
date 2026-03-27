@@ -41,7 +41,14 @@ export function AppHeader({ onNavigate }: AppHeaderProps) {
         }}
         className="flex items-center gap-3 rounded-lg transition-opacity hover:opacity-80"
       >
-        <Image src="/logo.png" alt="三条ものづくりノート" width={400} height={100} className="h-60 w-auto block mt-7" priority />
+        <Image
+          src="/logo.png"
+          alt="三条ものづくりノート"
+          width={400}
+          height={100}
+          className="h-60 w-auto block mt-7"
+          priority
+        />
       </button>
 
       {/* ハンバーガーメニュー */}

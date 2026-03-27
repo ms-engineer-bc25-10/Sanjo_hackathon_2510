@@ -6,7 +6,6 @@ import { getLongVideos } from "@/lib/api";
 import { DEMO_USER } from "@/lib/sample-data";
 import type { LongVideoListItem } from "@/lib/types";
 
-
 interface SummaryViewProps {
   onSelectVideo: (fiscalYear: number) => void;
   onCreateVideo: () => void;
@@ -54,13 +53,7 @@ export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) 
   );
 }
 
-function LongVideoCard({
-  video,
-  onSelect,
-}: {
-  video: LongVideoListItem;
-  onSelect: () => void;
-}) {
+function LongVideoCard({ video, onSelect }: { video: LongVideoListItem; onSelect: () => void }) {
   return (
     <button
       onClick={onSelect}

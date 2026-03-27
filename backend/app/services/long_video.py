@@ -229,13 +229,19 @@ def _generate_long_video_inner(user_id: str, fiscal_year: int, db: Session) -> N
 
             # サムネイル生成（タイトルクリップの0.5秒目を切り出し）
             thumbnail_path = os.path.join(tmpdir, "thumbnail.jpg")
-            _run_ffmpeg([
-                "-i", title_clip,
-                "-ss", "0.5",
-                "-vframes", "1",
-                "-q:v", "2",
-                thumbnail_path,
-            ])
+            _run_ffmpeg(
+                [
+                    "-i",
+                    title_clip,
+                    "-ss",
+                    "0.5",
+                    "-vframes",
+                    "1",
+                    "-q:v",
+                    "2",
+                    thumbnail_path,
+                ]
+            )
             thumbnail_dest = f"long_videos/{user_id}/{fiscal_year}/thumbnail.jpg"
             thumbnail_url = _upload_to_gcs(thumbnail_path, thumbnail_dest)
 
