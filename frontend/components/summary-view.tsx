@@ -6,12 +6,6 @@ import { getLongVideo } from "@/lib/api";
 import { DEMO_USER } from "@/lib/sample-data";
 import type { LongVideo } from "@/lib/types";
 
-const DUMMY_IMAGES = [
-  "/images/wagugi.jpg",
-  "/images/houchou.jpg",
-  "/images/chuzo.jpg",
-  "/images/isu.jpg",
-];
 
 interface SummaryViewProps {
   onSelectVideo: (video: LongVideo) => void;
@@ -68,18 +62,17 @@ function LongVideoCard({
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
         <Image
-          src={DUMMY_IMAGES[0]}
+          src={video.thumbnail_url ?? "/v3.gif"}
           alt={`${video.fiscal_year}年度 ものがたり動画`}
           fill
           priority
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-contain transition-transform duration-300 group-hover:scale-105"
         />
       </div>
-      <div className="flex flex-col gap-1 p-4">
-        <span className="text-xs font-medium text-primary/70">{`${video.fiscal_year}年度`}</span>
-        <span className="mt-1 text-xs text-muted-foreground">
+      <div className="flex items-center justify-center bg-white pt-0 pb-4 -mt-2">
+        <span className="text-base font-bold" style={{ color: "#3d2000" }}>
           {"体験数："}
-          <span className="font-bold text-foreground">{video.location_counts?.total ?? 0}</span>
+          {video.location_counts?.total ?? 0}
         </span>
       </div>
     </button>

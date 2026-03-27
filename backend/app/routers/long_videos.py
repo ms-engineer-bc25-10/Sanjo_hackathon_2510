@@ -120,6 +120,7 @@ def get_long_video(
     return LongVideoResponse(
         status=long_video.status,
         video_url=long_video.gcs_path,
+        thumbnail_url=long_video.thumbnail_url,
         fiscal_year=long_video.fiscal_year,
         location_counts=location_counts,
         top_skills=top_skills,
