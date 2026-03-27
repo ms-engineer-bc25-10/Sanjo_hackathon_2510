@@ -127,7 +127,7 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
 
       {/* 日付 & タイトル & 活動場所 */}
       <div className="flex flex-col gap-2">
-        <span className="text-2xl font-medium text-muted-foreground">
+        <span className="text-4xl font-medium text-foreground">
           {new Date(activityDate).toLocaleDateString("ja-JP", {
             year: "numeric",
             month: "long",
@@ -136,13 +136,15 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         </span>
         <h2 className="text-2xl font-bold text-foreground">{record.activity_name}</h2>
         {/* 活動場所 & 企業名 */}
-        <div className="flex items-center gap-2 text-2xl text-muted-foreground">
-          <MapPin className="h-4 w-4 shrink-0 text-primary" />
-          <span className="font-medium">
-            {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
-          </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-5xl text-foreground">
+            <MapPin className="h-9 w-9 shrink-0 text-primary" />
+            <span className="font-medium">
+              {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
+            </span>
+          </div>
           {record.location === "local" && record.location_detail && (
-            <span className="text-foreground/70">（{record.location_detail}）</span>
+            <span className="text-8xl font-bold text-foreground">{record.location_detail}</span>
           )}
         </div>
       </div>
@@ -180,8 +182,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         {/* 使ったわざ */}
         <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
-              <Wrench className="h-3 w-3 text-primary" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <Wrench className="h-6 w-6 text-primary" />
             </div>
             <span className="text-2xl font-bold">{"使ったわざ"}</span>
           </div>
@@ -205,8 +207,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         {/* タグ */}
         <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-chart-4/10">
-              <Tag className="h-3 w-3 text-chart-4" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chart-4/10">
+              <Tag className="h-6 w-6 text-chart-4" />
             </div>
             <span className="text-2xl font-bold">{"タグ"}</span>
           </div>
@@ -227,8 +229,8 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
       {record.reflection && (
         <div className="w-1/2 mx-auto rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
           <div className="mb-1.5 flex items-center gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10">
-              <Target className="h-3 w-3 text-accent" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10">
+              <Target className="h-6 w-6 text-accent" />
             </div>
             <span className="text-2xl font-bold text-muted-foreground">{"感想"}</span>
           </div>
