@@ -307,7 +307,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     <div className="p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        className="mb-6 flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
       >
         <ArrowLeft className="h-4 w-4" />
         {"戻る"}
