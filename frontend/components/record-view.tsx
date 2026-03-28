@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   Upload,
@@ -265,6 +266,18 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       setFormError(e instanceof Error ? e.message : "エラーが発生しました");
     }
   };
+
+  useEffect(() => {
+    if (!isLoadingFeedback) return;
+    const audio = new Audio("/ぴょこぴょこダンス.mp3");
+    audio.loop = true;
+    audio.volume = 0.15;
+    audio.play().catch(() => {});
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [isLoadingFeedback]);
 
   useEffect(() => {
     if (!isSaving) return;
@@ -582,6 +595,14 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
             )}
             {"しばちゃんの感想アドバイス"}
           </button>
+
+          {/* v5.gif ローディングオーバーレイ */}
+          {isLoadingFeedback && (
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/50">
+              <Image src="/v5.gif" alt="しばちゃんが考え中..." width={160} height={160} />
+              <p className="mt-4 text-yellow-300 font-bold text-lg">{"しばちゃんがさゆりさんの感想を読んでいます..."}</p>
+            </div>
+          )}
 
           {/* ⑤ しばちゃんフィードバック欄 */}
           {aiFeedback && (
