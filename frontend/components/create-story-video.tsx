@@ -104,7 +104,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
 
   useEffect(() => {
     if (!isGenerating) return;
-    const audio = new Audio("/shamisen-samurai-rock_collabo.mp3");
+    const audio = new Audio("/sorahibana.mp3");
     audio.loop = true;
     audio.play().catch(() => {});
     return () => {
@@ -115,25 +115,23 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
 
   if (isGenerating) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-8">
-        <div className="flex w-full max-w-md flex-col items-center gap-6">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black">
+        <div className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
           <Image
-            src="/v3.gif"
-            alt="AIが動画を編集中"
-            width={200}
-            height={200}
+            src="/v4.gif"
+            alt="しばちゃんがたくみのわざを使って動画を編集しています"
+            width={192}
+            height={192}
             unoptimized
-            className="rounded-2xl"
+            className="h-48 w-auto object-contain"
           />
-          <div className="text-center">
-            <h3 className="text-xl font-bold text-foreground">{"AIが動画を編集中..."}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {"体験をまとめた動画を作成しています"}
-            </p>
-          </div>
-          <div className="w-full">
+          <h3 className="text-xl font-bold text-yellow-400">
+            {"しばちゃんがたくみのわざを使って動画を編集しています..."}
+          </h3>
+          <p className="text-sm text-white/80">{"1年分の体験まとめ動画を作成しています"}</p>
+          <div className="w-64">
             <Progress value={Math.min(progress, 100)} className="h-3" />
-            <p className="mt-2 text-center text-sm font-semibold text-primary">
+            <p className="mt-2 text-center text-sm font-semibold text-yellow-400">
               {Math.min(Math.round(progress), 100)}%
             </p>
           </div>
