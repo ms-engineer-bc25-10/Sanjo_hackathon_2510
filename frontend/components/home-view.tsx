@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo } from "react";
 import { BookOpen } from "lucide-react";
 import type { RecordSummary } from "@/lib/types";
 import { ExperienceCard, NewExperienceCard } from "./experience-card";
@@ -9,11 +9,11 @@ interface HomeViewProps {
   experiences: RecordSummary[];
   onSelectExperience: (recordId: string) => void;
   onNewExperience: () => void;
+  selectedYear: number | null;
+  onYearChange: (year: number) => void;
 }
 
-const yearOptions = [2025, 2024, 2023];
-
-/** activity_date（YYYY-MM-DD）から年を取得 */
+/** activity_date（YYYY-MM-DD）から年度を取得 */
 function getFiscalYearFromActivityDate(activityDate: string): number {
   const date = new Date(activityDate);
   const month = date.getMonth() + 1; // 1〜12
@@ -21,11 +21,19 @@ function getFiscalYearFromActivityDate(activityDate: string): number {
   return month >= 4 ? year : year - 1;
 }
 
-export function HomeView({ experiences, onSelectExperience, onNewExperience }: HomeViewProps) {
-  const [selectedYear, setSelectedYear] = useState<number>(2025);
+export function HomeView({ experiences, onSelectExperience, onNewExperience, selectedYear, onYearChange }: HomeViewProps) {
+  const yearOptions = useMemo(() => {
+    const years = Array.from(
+      new Set(experiences.map((r) => getFiscalYearFromActivityDate(r.activity_date)))
+    ).sort((a, b) => b - a);
+    return years;
+  }, [experiences]);
+
+  const latestYear = yearOptions[0] ?? new Date().getFullYear();
+  const effectiveYear = selectedYear ?? latestYear;
 
   const filteredRecords = experiences
-    .filter((record) => getFiscalYearFromActivityDate(record.activity_date) === selectedYear)
+    .filter((record) => getFiscalYearFromActivityDate(record.activity_date) === effectiveYear)
     .sort((a, b) => new Date(b.activity_date).getTime() - new Date(a.activity_date).getTime());
 
   return (
@@ -48,9 +56,9 @@ export function HomeView({ experiences, onSelectExperience, onNewExperience }: H
           {yearOptions.map((year) => (
             <button
               key={year}
-              onClick={() => setSelectedYear(year)}
+              onClick={() => onYearChange(year)}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                selectedYear === year
+                effectiveYear === year
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
               }`}
@@ -61,7 +69,7 @@ export function HomeView({ experiences, onSelectExperience, onNewExperience }: H
         </div>
       </div>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
-        {selectedYear === 2025 && <NewExperienceCard onClick={onNewExperience} />}
+        {effectiveYear === latestYear && <NewExperienceCard onClick={onNewExperience} />}
         {filteredRecords.map((record, index) => (
           <ExperienceCard
             key={record.record_id}

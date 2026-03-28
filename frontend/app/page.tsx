@@ -24,6 +24,7 @@ export default function MonozukuriApp() {
   const [selectedVideo, setSelectedVideo] = useState<LongVideo | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
   const [records, setRecords] = useState<RecordSummary[]>([]);
+  const [homeSelectedYear, setHomeSelectedYear] = useState<number | null>(null);
 
   const fetchRecords = useCallback(async () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -152,6 +153,8 @@ export default function MonozukuriApp() {
                 experiences={records}
                 onSelectExperience={handleSelectExperience}
                 onNewExperience={handleNewExperience}
+                selectedYear={homeSelectedYear}
+                onYearChange={setHomeSelectedYear}
               />
             ) : (
               <SummaryView
