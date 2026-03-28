@@ -270,6 +270,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     if (!isSaving) return;
     const audio = new Audio("/shamisen-samurai-rock_collabo.mp3");
     audio.loop = true;
+    audio.volume = 0.15;
     audio.play().catch(() => {});
     return () => {
       audio.pause();

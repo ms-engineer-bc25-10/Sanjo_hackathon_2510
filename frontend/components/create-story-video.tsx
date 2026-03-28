@@ -106,6 +106,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
     if (!isGenerating) return;
     const audio = new Audio("/sorahibana.mp3");
     audio.loop = true;
+    audio.volume = 0.15;
     audio.play().catch(() => {});
     return () => {
       audio.pause();
