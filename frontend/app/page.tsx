@@ -129,7 +129,11 @@ export default function MonozukuriApp() {
               }
           : null);
       if (!recordDetail) {
-        return <div className="flex flex-1 items-center justify-center p-12 text-muted-foreground text-sm">{"読み込み中..."}</div>;
+        return (
+          <div className="flex flex-1 items-center justify-center p-12 text-muted-foreground text-sm">
+            {"読み込み中..."}
+          </div>
+        );
       }
       return (
         <RecordDetailView

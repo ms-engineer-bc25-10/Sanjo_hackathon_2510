@@ -599,7 +599,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           {isLoadingFeedback && (
             <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/50">
               <Image src="/v5.gif" alt="しばちゃんが考え中..." width={160} height={160} />
-              <p className="mt-4 text-yellow-300 font-bold text-lg">{"しばちゃんがさゆりさんの感想を読んでいます..."}</p>
+              <p className="mt-4 text-yellow-300 font-bold text-lg">
+                {"しばちゃんがさゆりさんの感想を読んでいます..."}
+              </p>
             </div>
           )}
 

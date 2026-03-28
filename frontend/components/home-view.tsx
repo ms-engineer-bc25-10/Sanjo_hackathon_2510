@@ -21,7 +21,13 @@ function getFiscalYearFromActivityDate(activityDate: string): number {
   return month >= 4 ? year : year - 1;
 }
 
-export function HomeView({ experiences, onSelectExperience, onNewExperience, selectedYear, onYearChange }: HomeViewProps) {
+export function HomeView({
+  experiences,
+  onSelectExperience,
+  onNewExperience,
+  selectedYear,
+  onYearChange,
+}: HomeViewProps) {
   const yearOptions = useMemo(() => {
     const years = Array.from(
       new Set(experiences.map((r) => getFiscalYearFromActivityDate(r.activity_date)))
