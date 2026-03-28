@@ -13,7 +13,6 @@ import {
   Puzzle,
   Paintbrush,
   Check,
-  Lightbulb,
   Video,
   School,
   MapPin,
@@ -591,7 +590,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
             {isLoadingFeedback ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Lightbulb className="h-4 w-4" />
+              <Image src="/shiba-hammer.png" alt="しばちゃん" width={48} height={48} />
             )}
             {"しばちゃんの感想アドバイス"}
           </button>
