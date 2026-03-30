@@ -140,7 +140,6 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             day: "numeric",
           })}
         </span>
-        <h2 className="text-2xl font-bold text-foreground">{record.activity_name}</h2>
         {/* 活動場所 & 企業名 */}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 text-4xl text-foreground">
