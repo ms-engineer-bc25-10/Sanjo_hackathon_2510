@@ -43,7 +43,7 @@ const skillNameToIcon: Record<string, string> = {
   切る: "Scissors",
   "けずる・みがく": "Sparkles",
   "つなげる・組み立て": "Puzzle",
-  "描く・塗る": "Paintbrush",
+  "えがく・ぬる": "Paintbrush",
 };
 
 const getFontSize = (text: string) => {
