@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   Upload,
@@ -12,7 +13,6 @@ import {
   Puzzle,
   Paintbrush,
   Check,
-  Lightbulb,
   Video,
   School,
   MapPin,
@@ -39,7 +39,7 @@ const tagOptions = TAGS.map((t) => t.tag_name);
 
 interface RecordViewProps {
   onBack: () => void;
-  onSave: () => void;
+  onSave: (recordId: string) => void;
 }
 
 const skillIcons: Record<string, React.ElementType> = {
@@ -258,7 +258,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
       setSaveProgress(100);
       setTimeout(() => {
         setIsSaving(false);
-        onSave();
+        onSave(record_id);
       }, 500);
     } catch (e) {
       setIsSaving(false);
@@ -267,9 +267,22 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
   };
 
   useEffect(() => {
+    if (!isLoadingFeedback) return;
+    const audio = new Audio("/ぴょこぴょこダンス.mp3");
+    audio.loop = true;
+    audio.volume = 0.15;
+    audio.play().catch(() => {});
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [isLoadingFeedback]);
+
+  useEffect(() => {
     if (!isSaving) return;
     const audio = new Audio("/shamisen-samurai-rock_collabo.mp3");
     audio.loop = true;
+    audio.volume = 0.15;
     audio.play().catch(() => {});
     return () => {
       audio.pause();
@@ -306,7 +319,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     <div className="p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        className="mb-6 flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
       >
         <ArrowLeft className="h-4 w-4" />
         {"戻る"}
@@ -577,10 +590,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
             {isLoadingFeedback ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Lightbulb className="h-4 w-4" />
+              <Image src="/shiba-hammer.png" alt="しばちゃん" width={48} height={48} />
             )}
             {"しばちゃんの感想アドバイス"}
           </button>
+
+          {/* v5.gif ローディングオーバーレイ */}
+          {isLoadingFeedback && (
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/50">
+              <Image src="/v5.gif" alt="しばちゃんが考え中..." width={160} height={160} />
+              <p className="mt-4 text-yellow-300 font-bold text-lg">
+                {"しばちゃんがさゆりさんの感想を読んでいます..."}
+              </p>
+            </div>
+          )}
 
           {/* ⑤ しばちゃんフィードバック欄 */}
           {aiFeedback && (

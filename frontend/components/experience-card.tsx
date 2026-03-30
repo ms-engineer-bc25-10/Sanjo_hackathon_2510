@@ -49,10 +49,14 @@ export function NewExperienceCard({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="flex min-h-[200px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 transition-all hover:border-primary/50 hover:bg-primary/10 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <span className="text-3xl font-light">+</span>
-      </div>
-      <span className="text-sm font-bold text-primary/70">{"新しい体験を記録"}</span>
+      <Image
+        src="/shiba-pc.png"
+        alt="新しい体験を記録"
+        width={300}
+        height={300}
+        className="object-contain"
+      />
+      <span className="text-xl font-bold text-primary/70">{"新しい体験を記録"}</span>
     </button>
   );
 }

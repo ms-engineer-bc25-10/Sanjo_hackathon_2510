@@ -24,6 +24,7 @@ export default function MonozukuriApp() {
   const [selectedVideo, setSelectedVideo] = useState<LongVideo | null>(null);
   const [isCreatingVideo, setIsCreatingVideo] = useState(false);
   const [records, setRecords] = useState<RecordSummary[]>([]);
+  const [homeSelectedYear, setHomeSelectedYear] = useState<number | null>(null);
 
   const fetchRecords = useCallback(async () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -85,9 +86,9 @@ export default function MonozukuriApp() {
     setCurrentPage("record");
   };
 
-  const handleSaveRecord = () => {
+  const handleSaveRecord = (recordId: string) => {
     setCurrentPage("home");
-    setActiveTab("experiences");
+    handleSelectExperience(recordId);
     fetchRecords();
   };
 
@@ -111,24 +112,33 @@ export default function MonozukuriApp() {
     }
 
     // 体験詳細が選ばれている場合
-    if (selectedRecord) {
+    if (selectedExperienceId) {
       const recordDetail =
         selectedRecordDetail ??
-        (selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
-          ? SAMPLE_RECORD_DETAIL
-          : {
-              record_id: selectedRecord.record_id,
-              activity_name: selectedRecord.activity_name,
-              activity_date: selectedRecord.activity_date,
-              location: "school" as const,
-              reflection: null,
-              skills: [],
-              tags: [],
-            });
+        (selectedRecord
+          ? selectedRecord.record_id === SAMPLE_RECORD_DETAIL.record_id
+            ? SAMPLE_RECORD_DETAIL
+            : {
+                record_id: selectedRecord.record_id,
+                activity_name: selectedRecord.activity_name,
+                activity_date: selectedRecord.activity_date,
+                location: "school" as const,
+                reflection: null,
+                skills: [],
+                tags: [],
+              }
+          : null);
+      if (!recordDetail) {
+        return (
+          <div className="flex flex-1 items-center justify-center p-12 text-muted-foreground text-sm">
+            {"読み込み中..."}
+          </div>
+        );
+      }
       return (
         <RecordDetailView
           record={recordDetail}
-          activityDate={selectedRecord.activity_date}
+          activityDate={selectedRecord?.activity_date ?? recordDetail.activity_date}
           onBack={handleBack}
           onEdit={(recordId) => {
             console.log("Edit:", recordId);
@@ -147,6 +157,8 @@ export default function MonozukuriApp() {
                 experiences={records}
                 onSelectExperience={handleSelectExperience}
                 onNewExperience={handleNewExperience}
+                selectedYear={homeSelectedYear}
+                onYearChange={setHomeSelectedYear}
               />
             ) : (
               <SummaryView

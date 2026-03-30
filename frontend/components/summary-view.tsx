@@ -84,10 +84,14 @@ function NewStoryVideoCard({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="flex min-h-[200px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-tag bg-tag-light transition-all hover:border-tag hover:bg-tag-light/80 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-tag-light/80 text-tag-light-foreground">
-        <span className="text-3xl font-light">+</span>
-      </div>
-      <span className="text-sm font-bold text-tag-light-foreground">
+      <Image
+        src="/shiba-pc.png"
+        alt="新しいものがたり動画を作成"
+        width={300}
+        height={300}
+        className="object-contain"
+      />
+      <span className="text-xl font-bold text-tag-light-foreground">
         {"新しいものがたり動画を作成"}
       </span>
     </button>
