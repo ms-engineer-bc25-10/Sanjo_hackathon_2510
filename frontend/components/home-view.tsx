@@ -46,7 +46,7 @@ export function HomeView({
     <div className="p-6 lg:p-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">{"体験一覧"}</h2>
+          <h2 className="text-2xl font-bold text-foreground">{"体験記録"}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {"これまでのものづくり体験をふりかえろう"}
           </p>

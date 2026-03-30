@@ -11,7 +11,7 @@ interface HomeTabsProps {
 }
 
 const tabs = [
-  { id: "experiences" as const, label: "体験一覧", icon: LayoutGrid },
+  { id: "experiences" as const, label: "体験記録", icon: LayoutGrid },
   { id: "summary" as const, label: "ものがたり動画", icon: Film },
 ];
 
