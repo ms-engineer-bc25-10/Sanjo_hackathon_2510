@@ -46,6 +46,12 @@ const skillNameToIcon: Record<string, string> = {
   "描く・塗る": "Paintbrush",
 };
 
+const getFontSize = (text: string) => {
+  if (text.length <= 10) return "text-6xl";
+  if (text.length <= 20) return "text-5xl";
+  return "text-4xl";
+};
+
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
@@ -137,14 +143,20 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         <h2 className="text-2xl font-bold text-foreground">{record.activity_name}</h2>
         {/* 活動場所 & 企業名 */}
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-5xl text-foreground">
-            <MapPin className="h-9 w-9 shrink-0 text-primary" />
+          <div className="flex items-center gap-2 text-4xl text-foreground">
+            <MapPin className="h-8 w-8 shrink-0 text-orange-500" />
             <span className="font-medium">
               {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
             </span>
           </div>
           {record.location === "local" && record.location_detail && (
-            <span className="text-8xl font-bold text-foreground">{record.location_detail}</span>
+            <span
+              className={`font-bold text-foreground ${getFontSize(
+                record.location_detail
+              )} break-words leading-tight`}
+            >
+              {record.location_detail}
+            </span>
           )}
         </div>
       </div>
