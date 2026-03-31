@@ -53,14 +53,14 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
           </div>
         </div>
 
-        {/* mp4ダウンロードボタン */}
+        {/* 動画ダウンロードボタン */}
         <button
           onClick={handleDownload}
           disabled={!video.video_url}
           className="mb-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-tag-light-foreground bg-card py-3 text-sm font-bold text-tag-light-foreground transition-all hover:bg-tag-light/10 disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
-          {"mp4をダウンロード"}
+          {"動画をダウンロード"}
         </button>
 
         {/* サマリーカード */}
