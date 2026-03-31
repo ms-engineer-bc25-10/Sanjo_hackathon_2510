@@ -27,7 +27,7 @@ export function HomeTabs({ activeTab, onTabChange }: HomeTabsProps) {
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "flex items-center gap-2 rounded-t-xl px-5 py-3 text-sm font-bold transition-colors",
+                "flex items-center gap-2 rounded-t-xl px-8 py-4 text-xl font-bold transition-colors",
                 isActive
                   ? tab.id === "summary"
                     ? "border-b-2 border-tag-light-foreground bg-tag-light text-tag-light-foreground"
@@ -37,7 +37,7 @@ export function HomeTabs({ activeTab, onTabChange }: HomeTabsProps) {
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-6 w-6 shrink-0" />
               {tab.label}
             </button>
           );

@@ -319,33 +319,33 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
     <div className="p-6 pb-12 lg:p-8">
       <button
         onClick={onBack}
-        className="mb-6 flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
+        className="mb-6 flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-5 py-2.5 text-lg font-bold text-primary transition-colors hover:bg-primary/5"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-5 w-5" />
         {"戻る"}
       </button>
 
       <div className="mx-auto max-w-2xl">
         {formError && (
-          <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive">
+          <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-lg font-semibold text-destructive">
             {formError}
           </div>
         )}
         {/* ⑩ タイトル・ステップ表記 */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-foreground">{"新しい体験を記録する"}</h2>
-          <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          <h2 className="text-4xl font-bold text-foreground">{"新しい体験を記録する"}</h2>
+          <div className="mt-4 flex items-center gap-3 text-lg text-muted-foreground">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
               1
             </span>
             <span>{"写真や動画を入れる"}</span>
             <span className="text-muted-foreground/40">{"→"}</span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-base font-bold text-primary">
               2
             </span>
             <span>{"活動や感想を書く"}</span>
             <span className="text-muted-foreground/40">{"→"}</span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-base font-bold text-primary">
               3
             </span>
             <span>{"動画を作る"}</span>
@@ -355,16 +355,16 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
         <div className="flex flex-col gap-8">
           {/* ② 動画アップロード（一番上） */}
           <div>
-            <label className="mb-1 block text-sm font-bold text-foreground">
+            <label className="mb-1 block text-xl font-bold text-foreground">
               {"動画をアップロード"}
             </label>
             {/* ⑥ 案内文 */}
-            <p className="mb-3 text-xs text-muted-foreground">{"タップして動画を選んでね"}</p>
+            <p className="mb-3 text-base text-muted-foreground">{"タップして動画を選んでね"}</p>
             <div className="grid grid-cols-3 gap-3">
               {(["before", "process", "after"] as UploadSlot[]).map((slot) => (
                 <div key={slot} className="flex flex-col gap-2">
                   {/* ④ 日本語表記 */}
-                  <span className="text-center text-xs font-bold text-muted-foreground leading-tight">
+                  <span className="text-center text-base font-bold text-muted-foreground leading-tight">
                     {slotLabels[slot]}
                   </span>
                   <input
@@ -395,8 +395,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                       )
                     ) : (
                       <>
-                        <Upload className="h-5 w-5 text-primary" />
-                        <span className="text-xs text-muted-foreground">{"タップ"}</span>
+                        <Upload className="h-7 w-7 text-primary" />
+                        <span className="text-base text-muted-foreground">{"タップ"}</span>
                       </>
                     )}
                   </button>
@@ -407,7 +407,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* 日付 */}
           <div>
-            <label htmlFor="date" className="mb-3 block text-sm font-bold text-foreground">
+            <label htmlFor="date" className="mb-3 block text-xl font-bold text-foreground">
               {"日付"}
             </label>
             <input
@@ -418,13 +418,13 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                 setDate(e.target.value);
                 if (formError) setFormError(null);
               }}
-              className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground transition-colors focus:border-primary focus:outline-none"
+              className="min-h-14 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-lg text-foreground transition-colors focus:border-primary focus:outline-none"
             />
           </div>
 
           {/* 活動名 */}
           <div>
-            <label htmlFor="title" className="mb-3 block text-sm font-bold text-foreground">
+            <label htmlFor="title" className="mb-3 block text-base font-bold text-foreground">
               {"活動名"}
             </label>
             <div className="relative">
@@ -438,9 +438,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                   if (formError) setFormError(null);
                 }}
                 placeholder="例：和釘づくり"
-                className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
+                className="min-h-14 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-lg text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-base font-medium text-muted-foreground">
                 {title.length}/15
               </span>
             </div>
@@ -448,7 +448,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* ③ 活動場所（活動名の下）① アイコン付き一行表記 */}
           <div>
-            <label className="mb-3 block text-sm font-bold text-foreground">{"活動場所"}</label>
+            <label className="mb-3 block text-xl font-bold text-foreground">{"活動場所"}</label>
             <div className="flex gap-3">
               {(["学校", "地域", "家庭"] as ActivityLocation[]).map((loc) => (
                 <button
@@ -457,13 +457,13 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                     setActivityLocation(loc);
                     if (formError) setFormError(null);
                   }}
-                  className={`flex flex-1 min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition-all ${
+                  className={`flex flex-1 min-h-14 items-center justify-center gap-2 rounded-xl border-2 text-xl font-bold transition-all ${
                     activityLocation === loc
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40"
                   }`}
                 >
-                  <span className="text-base">{locationEmojis[loc!]}</span>
+                  <span className="text-xl">{locationEmojis[loc!]}</span>
                   {loc}
                 </button>
               ))}
@@ -478,7 +478,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                   value={locationDetail}
                   onChange={(e) => setLocationDetail(e.target.value)}
                   placeholder="企業名、施設名、イベント名のどれか一つを入力してね！"
-                  className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
+                  className="min-h-14 w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-lg text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
                 />
               </div>
             )}
@@ -486,8 +486,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* わざ選択 */}
           <div>
-            <label className="mb-1 block text-sm font-bold text-foreground">{"今回のわざ"}</label>
-            <p className="mb-4 text-xs text-muted-foreground">{"使った「わざ」を1つ以上選ぼう"}</p>
+            <label className="mb-1 block text-xl font-bold text-foreground">{"今回のわざ"}</label>
+            <p className="mb-4 text-base text-muted-foreground">{"使った「わざ」を1つ以上選ぼう"}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {skillItems.map((skill) => {
                 const Icon = skillIcons[skill.icon];
@@ -499,7 +499,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                       toggleSkill(skill.label);
                       if (formError) setFormError(null);
                     }}
-                    className={`relative flex min-h-[80px] flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-sm font-bold transition-all ${
+                    className={`relative flex min-h-[100px] flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-lg font-bold transition-all ${
                       isSelected
                         ? `border-${skill.color} bg-${skill.color}/10 text-${skill.color}`
                         : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:bg-secondary"
@@ -522,8 +522,8 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                         <Check className="h-3 w-3 text-card" />
                       </div>
                     )}
-                    <Icon className="h-6 w-6" />
-                    <span className="text-center text-xs leading-tight">{skill.label}</span>
+                    <Icon className="h-8 w-8" />
+                    <span className="text-center text-base leading-tight">{skill.label}</span>
                   </button>
                 );
               })}
@@ -532,20 +532,20 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* タグ選択 */}
           <div>
-            <label className="mb-1 block text-sm font-bold text-foreground">
+            <label className="mb-1 block text-xl font-bold text-foreground">
               {"タグをつけよう"}
             </label>
-            <p className="mb-4 text-xs text-muted-foreground">
+            <p className="mb-4 text-base text-muted-foreground">
               {"この体験にぴったりな「タグ」を1つ以上選ぼう"}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               {tagOptions.map((tag) => {
                 const isSelected = selectedTags.includes(tag);
                 return (
                   <button
                     key={tag}
                     onClick={() => toggleTag(tag)}
-                    className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${
+                    className={`min-h-12 rounded-full border-2 px-5 py-2.5 text-lg font-bold transition-all ${
                       isSelected
                         ? "border-accent bg-accent text-accent-foreground shadow-sm"
                         : "border-border bg-card text-muted-foreground hover:border-accent/40 hover:bg-accent/5"
@@ -560,7 +560,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
           {/* 感想（200文字）⑨ プレースホルダー質問形式 */}
           <div>
-            <label htmlFor="impression" className="mb-3 block text-sm font-bold text-foreground">
+            <label htmlFor="impression" className="mb-3 block text-xl font-bold text-foreground">
               {"感想"}
             </label>
             <div className="relative">
@@ -573,9 +573,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
                   "どこがむずかしかった？\nうまくできたところは？\nつぎやってみたいことは？"
                 }
                 rows={4}
-                className="w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
+                className="w-full rounded-xl border-2 border-input bg-card px-4 py-3 text-lg text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-primary focus:outline-none"
               />
-              <span className="absolute bottom-3 right-4 text-xs font-medium text-muted-foreground">
+              <span className="absolute bottom-3 right-4 text-base font-medium text-muted-foreground">
                 {impression.length}/200
               </span>
             </div>
@@ -585,7 +585,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           <button
             onClick={handleAdvice}
             disabled={isLoadingFeedback}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-yellow-400 bg-yellow-50 py-3 text-sm font-bold text-yellow-700 transition-all hover:bg-yellow-100"
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-yellow-400 bg-yellow-50 py-3 text-xl font-bold text-yellow-700 transition-all hover:bg-yellow-100"
           >
             {isLoadingFeedback ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -608,25 +608,25 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           {/* ⑤ しばちゃんフィードバック欄 */}
           {aiFeedback && (
             <div className="rounded-2xl border-2 border-yellow-300 bg-yellow-50 p-4">
-              <p className="text-sm font-bold text-yellow-800 mb-1">{"しばちゃんからのお返事"}</p>
-              <p className="text-sm text-yellow-700">{aiFeedback}</p>
+              <p className="text-xl font-bold text-yellow-800 mb-1">{"しばちゃんからのお返事"}</p>
+              <p className="text-lg text-yellow-700">{aiFeedback}</p>
             </div>
           )}
 
           {/* ⑧ BGM選択ボタン */}
           <div>
-            <label className="mb-3 block text-sm font-bold text-foreground">
+            <label className="mb-3 block text-xl font-bold text-foreground">
               <span className="flex items-center gap-2">
-                <Music className="h-4 w-4" />
+                <Music className="h-6 w-6" />
                 {"BGMを選ぼう"}
               </span>
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               {bgmOptions.map((bgm) => (
                 <button
                   key={bgm}
                   onClick={() => setSelectedBgm(bgm)}
-                  className={`min-h-10 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all ${
+                  className={`min-h-12 rounded-full border-2 px-5 py-2.5 text-lg font-bold transition-all ${
                     selectedBgm === bgm
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40"
@@ -641,9 +641,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           {/* ⑦ 統合ボタン */}
           <button
             onClick={handleSave}
-            className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90"
+            className="mt-2 flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-2xl font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90"
           >
-            <Video className="h-5 w-5" />
+            <Video className="h-7 w-7" />
             {"記録して動画を作る"}
           </button>
         </div>

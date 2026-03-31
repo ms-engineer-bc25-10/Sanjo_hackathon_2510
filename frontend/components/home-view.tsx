@@ -46,14 +46,14 @@ export function HomeView({
     <div className="p-6 lg:p-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">{"体験記録"}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h2 className="text-4xl font-bold text-foreground">{"体験記録"}</h2>
+          <p className="mt-3 text-xl text-muted-foreground">
             {"これまでのものづくり体験をふりかえろう"}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-muted-foreground">
-            <BookOpen className="h-4 w-4 text-primary" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-5 py-3 text-xl text-muted-foreground">
+            <BookOpen className="h-6 w-6 text-primary" />
             <span>
               {"体験数："}
               <span className="font-bold text-foreground">{filteredRecords.length}</span>
@@ -63,7 +63,7 @@ export function HomeView({
             <button
               key={year}
               onClick={() => onYearChange(year)}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`rounded-lg px-5 py-3 text-xl font-medium transition-colors ${
                 effectiveYear === year
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
