@@ -46,12 +46,6 @@ const skillNameToIcon: Record<string, string> = {
   "えがく・ぬる": "Paintbrush",
 };
 
-const getFontSize = (text: string) => {
-  if (text.length <= 10) return "text-6xl";
-  if (text.length <= 20) return "text-5xl";
-  return "text-4xl";
-};
-
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
@@ -95,9 +89,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
   }, [record.record_id, videoStatus]);
 
   return (
-    <div className="flex flex-col gap-3 bg-background px-4 py-3 min-h-screen overflow-y-auto">
-      {/* 戻るボタン & 編集ボタン */}
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col bg-background px-24 py-3 min-h-screen">
+      {/* ヘッダー：戻る & 操作ボタン */}
+      <div className="flex items-center justify-between mb-3 py-4">
         <button
           onClick={onBack}
           className="flex items-center gap-2 rounded-xl border-2 border-primary bg-card px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5"
@@ -131,123 +125,147 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
         </div>
       </div>
 
-      {/* 日付 & タイトル & 活動場所 */}
-      <div className="flex flex-col gap-2">
-        <span className="text-4xl font-medium text-foreground">
-          {new Date(activityDate).toLocaleDateString("ja-JP", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </span>
-        {/* 活動場所 & 企業名 */}
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-4xl text-foreground">
-            <MapPin className="h-8 w-8 shrink-0 text-orange-500" />
-            <span className="font-medium">
-              {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
-            </span>
-          </div>
-          {record.location === "local" && record.location_detail && (
-            <span
-              className={`font-bold text-foreground ${getFontSize(
-                record.location_detail
-              )} break-words leading-tight`}
-            >
-              {record.location_detail}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* ショート動画 */}
-      <div className="flex flex-col gap-2">
-        {videoUrl && videoStatus === "done" ? (
-          <div
-            className={`mx-auto rounded-2xl overflow-hidden border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
-            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
-          >
-            <video src={videoUrl} controls className="w-full h-full object-cover" />
-          </div>
-        ) : (
-          <div
-            className={`relative mx-auto overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[65vh] w-auto" : "w-1/2"}`}
-            style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
-          >
-            <div className="flex h-full w-full items-center justify-center bg-primary/5">
-              {videoStatus === "processing" || !videoStatus ? (
-                <div className="flex flex-col items-center gap-3">
-                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
-                  <span className="text-xs font-semibold text-primary">{"動画を生成中..."}</span>
+      {/* メインコンテンツ：上段2カラム＋下段感想 */}
+      <div className="flex flex-col gap-3 flex-1">
+        <div className="flex gap-0">
+          {/* 左カラム：動画 */}
+          <div className="w-3/5 flex flex-col items-start pt-1 gap-3 self-start">
+            {/* 日付・活動名 */}
+            <div className="flex items-baseline gap-10 w-full">
+              <span className="text-3xl font-medium text-foreground shrink-0">
+                {new Date(activityDate).toLocaleDateString("ja-JP", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </span>
+              <p className="text-5xl font-bold text-foreground leading-tight">
+                {record.activity_name}
+              </p>
+            </div>
+            {videoUrl && videoStatus === "done" ? (
+              <div
+                className={`w-full rounded-2xl overflow-hidden border-2 border-border shadow-sm ${isPortrait ? "max-h-[85vh] w-auto mx-auto" : ""}`}
+                style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
+              >
+                <video src={videoUrl} controls className="w-full h-full object-cover" />
+              </div>
+            ) : (
+              <div
+                className={`w-full relative overflow-hidden rounded-2xl border-2 border-border shadow-sm ${isPortrait ? "max-h-[85vh] w-auto mx-auto" : ""}`}
+                style={{ aspectRatio: isPortrait ? "9/16" : "16/9" }}
+              >
+                <div className="flex h-full w-full items-center justify-center bg-primary/5">
+                  {videoStatus === "processing" || !videoStatus ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+                      <span className="text-xs font-semibold text-primary">
+                        {"動画を生成中..."}
+                      </span>
+                    </div>
+                  ) : (
+                    <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
+                  )}
                 </div>
-              ) : (
-                <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
-              )}
+              </div>
+            )}
+          </div>
+
+          {/* 右カラム：テキスト情報 */}
+          <div className="w-2/5 flex flex-col gap-3 pt-16 items-center self-start">
+            {/* 活動場所 */}
+            <div className="flex flex-col gap-1 w-4/5">
+              <div className="flex items-center gap-2 text-5xl text-foreground">
+                <MapPin className="h-10 w-10 shrink-0 text-orange-500" />
+                <span
+                  className={`font-bold ${record.location === "local" ? "text-orange-500" : ""}`}
+                >
+                  {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
+                </span>
+                {record.location === "local" && record.location_detail && (
+                  <span
+                    className="font-bold text-foreground leading-tight ml-6"
+                    style={{
+                      fontSize:
+                        record.location_detail.length <= 10
+                          ? "3rem"
+                          : record.location_detail.length <= 16
+                            ? "2.25rem"
+                            : record.location_detail.length <= 22
+                              ? "1.75rem"
+                              : "1.25rem",
+                    }}
+                  >
+                    {record.location_detail}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* 使ったわざ */}
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-4/5">
+              <div className="mb-1.5 flex items-center gap-1.5 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                  <Wrench className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-2xl font-bold">{"使ったわざ"}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {record.skills.map((skillLabel) => {
+                  const iconName = skillNameToIcon[skillLabel] ?? "Sparkles";
+                  const Icon = skillIcons[iconName] ?? Sparkles;
+                  return (
+                    <span
+                      key={skillLabel}
+                      className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2.5 py-1.5 text-2xl font-bold text-primary"
+                    >
+                      <Icon className="h-4 w-4" />
+                      {skillLabel}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* タグ */}
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-4/5">
+              <div className="mb-1.5 flex items-center gap-1.5 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-chart-4/10">
+                  <Tag className="h-5 w-5 text-chart-4" />
+                </div>
+                <span className="text-2xl font-bold">{"タグ"}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {record.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex w-fit rounded-full bg-accent/10 px-3 py-1.5 text-2xl font-bold text-accent"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 下段：感想（センター） */}
+        {record.reflection && (
+          <div className="flex justify-center pb-6">
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-full">
+              <div className="mb-1.5 flex items-center gap-1.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10">
+                  <Target className="h-5 w-5 text-accent" />
+                </div>
+                <span className="text-2xl font-bold text-muted-foreground">{"感想"}</span>
+              </div>
+              <p className="text-2xl leading-relaxed text-card-foreground/80">
+                {record.reflection}
+              </p>
             </div>
           </div>
         )}
       </div>
-
-      {/* 使ったわざ & タグ（横並び） */}
-      <div className="w-1/2 mx-auto grid grid-cols-2 gap-3">
-        {/* 使ったわざ */}
-        <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <Wrench className="h-6 w-6 text-primary" />
-            </div>
-            <span className="text-2xl font-bold">{"使ったわざ"}</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {record.skills.map((skillLabel) => {
-              const iconName = skillNameToIcon[skillLabel] ?? "Sparkles";
-              const Icon = skillIcons[iconName] ?? Sparkles;
-              return (
-                <span
-                  key={skillLabel}
-                  className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2 py-1 text-2xl font-bold text-primary"
-                >
-                  <Icon className="h-3 w-3" />
-                  {skillLabel}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* タグ */}
-        <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chart-4/10">
-              <Tag className="h-6 w-6 text-chart-4" />
-            </div>
-            <span className="text-2xl font-bold">{"タグ"}</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {record.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex w-fit rounded-full bg-accent/10 px-2.5 py-1 text-2xl font-bold text-accent"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 感想 */}
-      {record.reflection && (
-        <div className="w-1/2 mx-auto rounded-2xl border-2 border-border bg-card p-3 shadow-sm">
-          <div className="mb-1.5 flex items-center gap-1.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10">
-              <Target className="h-6 w-6 text-accent" />
-            </div>
-            <span className="text-2xl font-bold text-muted-foreground">{"感想"}</span>
-          </div>
-          <p className="text-2xl leading-relaxed text-card-foreground/80">{record.reflection}</p>
-        </div>
-      )}
     </div>
   );
 }

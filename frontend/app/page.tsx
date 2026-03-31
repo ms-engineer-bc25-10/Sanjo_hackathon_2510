@@ -75,6 +75,9 @@ export default function MonozukuriApp() {
       setActiveTab("summary");
     } else {
       setCurrentPage(page as Page);
+      if (page === "home") {
+        setActiveTab("experiences");
+      }
     }
     setSelectedExperienceId(null);
     setSelectedRecordDetail(null);

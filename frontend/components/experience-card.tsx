@@ -29,15 +29,15 @@ export function ExperienceCard({ record, onClick, priority = false }: Experience
           <BookOpen className="h-12 w-12 text-primary/50" aria-hidden />
         )}
       </div>
-      <div className="flex flex-col gap-2 p-4">
-        <time className="text-xs font-medium text-primary/70">
+      <div className="flex flex-col gap-2 p-6">
+        <time className="text-lg font-medium text-primary/70">
           {new Date(record.activity_date).toLocaleDateString("ja-JP", {
             year: "numeric",
             month: "long",
             day: "numeric",
           })}
         </time>
-        <h3 className="text-sm font-bold text-card-foreground">{record.activity_name}</h3>
+        <h3 className="text-xl font-bold text-card-foreground">{record.activity_name}</h3>
       </div>
     </button>
   );
@@ -56,7 +56,7 @@ export function NewExperienceCard({ onClick }: { onClick: () => void }) {
         height={300}
         className="object-contain"
       />
-      <span className="text-xl font-bold text-primary/70">{"新しい体験を記録"}</span>
+      <span className="text-2xl font-bold text-primary/70">{"新しい体験を記録"}</span>
     </button>
   );
 }

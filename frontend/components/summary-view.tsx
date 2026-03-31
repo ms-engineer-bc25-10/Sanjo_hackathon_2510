@@ -32,13 +32,13 @@ export function SummaryView({ onSelectVideo, onCreateVideo }: SummaryViewProps) 
   return (
     <div className="bg-tag-light min-h-screen p-6 lg:p-8">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-foreground">{"ものがたり動画"}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{"体験のものがたり動画をふりかえろう"}</p>
+        <h2 className="text-4xl font-bold text-foreground">{"ものがたり動画"}</h2>
+        <p className="mt-3 text-xl text-muted-foreground">{"体験のものがたり動画をふりかえろう"}</p>
       </div>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
         <NewStoryVideoCard onClick={onCreateVideo} />
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{"読み込み中..."}</p>
+          <p className="text-xl text-muted-foreground">{"読み込み中..."}</p>
         ) : (
           longVideos.map((video) => (
             <LongVideoCard
@@ -68,8 +68,8 @@ function LongVideoCard({ video, onSelect }: { video: LongVideoListItem; onSelect
           className="object-contain transition-transform duration-300 group-hover:scale-105"
         />
       </div>
-      <div className="flex items-center justify-center bg-white pt-0 pb-4 -mt-2">
-        <span className="text-base font-bold" style={{ color: "#3d2000" }}>
+      <div className="flex items-center justify-center bg-white pt-0 pb-4 -mt-6">
+        <span className="text-2xl font-bold" style={{ color: "#3d2000" }}>
           {"体験数："}
           {video.total_experiences}
         </span>
@@ -91,7 +91,7 @@ function NewStoryVideoCard({ onClick }: { onClick: () => void }) {
         height={300}
         className="object-contain"
       />
-      <span className="text-xl font-bold text-tag-light-foreground">
+      <span className="text-2xl font-bold text-tag-light-foreground">
         {"新しいものがたり動画を作成"}
       </span>
     </button>

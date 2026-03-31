@@ -142,27 +142,27 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
   }
 
   return (
-    <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
+    <div className="bg-tag-light min-h-screen px-2 py-4 pb-8">
       <button
         onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-4 py-2 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
+        className="mb-4 flex items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-4 py-2 text-lg font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-5 w-5" />
         {"戻る"}
       </button>
 
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-foreground">{"新しいものがたり動画を作る"}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="mb-5 mt-10">
+          <h2 className="text-3xl font-bold text-foreground">{"新しいものがたり動画を作る"}</h2>
+          <p className="mt-3 text-base text-muted-foreground">
             {"今年度の成長をダイジェストで見てみよう！"}
           </p>
         </div>
 
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5">
           {/* 年度選択 */}
           <div>
-            <label htmlFor="year-select" className="mb-3 block text-sm font-bold text-foreground">
+            <label htmlFor="year-select" className="mb-2 block text-xl font-bold text-foreground">
               {"年度を選択"}
             </label>
             <div className="relative">
@@ -170,7 +170,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
                 id="year-select"
                 value={selectedYear ?? ""}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="min-h-12 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors focus:border-tag-light-foreground focus:outline-none"
+                className="min-h-14 w-full appearance-none rounded-xl border-2 border-input bg-card px-4 py-3 text-lg font-medium text-foreground transition-colors focus:border-tag-light-foreground focus:outline-none"
               >
                 {fiscalYears.map((year) => (
                   <option key={year} value={year}>
@@ -180,7 +180,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
               </select>
               <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">
                 <svg
-                  className="h-4 w-4"
+                  className="h-5 w-5"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -195,7 +195,7 @@ export function CreateStoryVideo({ onBack, onComplete }: CreateStoryVideoProps) 
           {/* 作成ボタン */}
           <button
             onClick={handleCreate}
-            className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-tag py-4 text-base font-bold text-tag-foreground shadow-lg shadow-tag/20 transition-all hover:bg-tag/90 hover:shadow-xl hover:shadow-tag/30 active:scale-[0.98]"
+            className="mt-2 flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-tag py-4 text-2xl font-bold text-tag-foreground shadow-lg shadow-tag/20 transition-all hover:bg-tag/90 hover:shadow-xl hover:shadow-tag/30 active:scale-[0.98]"
           >
             {"ものがたり動画を作る"}
           </button>

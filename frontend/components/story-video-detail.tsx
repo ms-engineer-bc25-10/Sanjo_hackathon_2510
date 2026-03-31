@@ -24,113 +24,122 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
   };
 
   return (
-    <div className="bg-tag-light min-h-screen p-6 pb-12 lg:p-8">
-      <button
-        onClick={onBack}
-        className="mb-6 flex min-h-11 items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-4 py-2 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {"戻る"}
-      </button>
-
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-1">
-          <span className="text-sm font-medium text-tag-light-foreground">
-            {`${video.fiscal_year}年度`}
-          </span>
-        </div>
-
-        {/* 動画プレイヤー */}
-        <div className="mb-4 overflow-hidden rounded-2xl border-2 border-border shadow-sm">
-          <div className="relative aspect-video w-full">
-            {video.video_url ? (
-              <video src={video.video_url} controls className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-muted">
-                <p className="text-sm text-muted-foreground">{"動画を生成中..."}</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* mp4ダウンロードボタン */}
+    <div className="flex flex-col bg-tag-light px-24 py-3 min-h-screen">
+      {/* ヘッダー：戻る & ダウンロードボタン */}
+      <div className="flex items-center justify-between mb-3 py-4">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-3 py-1.5 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {"戻る"}
+        </button>
         <button
           onClick={handleDownload}
           disabled={!video.video_url}
-          className="mb-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-tag-light-foreground bg-card py-3 text-sm font-bold text-tag-light-foreground transition-all hover:bg-tag-light/10 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl border-2 border-tag-light-foreground bg-card px-3 py-1.5 text-sm font-bold text-tag-light-foreground transition-colors hover:bg-tag-light/10 disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
-          {"mp4をダウンロード"}
+          {"動画をダウンロード"}
         </button>
+      </div>
 
-        {/* サマリーカード */}
-        <div className="grid grid-cols-3 gap-4">
-          {/* 登録体験数 */}
-          <div className="rounded-2xl border-2 border-border bg-card p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 text-muted-foreground">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                <BarChart3 className="h-4 w-4 text-tag-light-foreground" />
-              </div>
-              <span className="text-xs font-bold">{"登録体験数"}</span>
+      {/* メインコンテンツ：左カラム動画 + 右カラムカード */}
+      <div className="flex flex-col gap-3 flex-1">
+        <div className="flex gap-0">
+          {/* 左カラム：動画 */}
+          <div className="w-3/5 flex flex-col items-start pt-1 gap-3 self-start">
+            {/* 年度 */}
+            <div className="flex items-baseline gap-10 w-full">
+              <p className="text-5xl font-bold text-tag-light-foreground leading-tight">{`${video.fiscal_year}年度`}</p>
             </div>
-            <p className="mb-4 text-4xl font-bold text-tag-light-foreground">
-              {video.location_counts?.total ?? 0}
-            </p>
-            <div className="flex flex-col gap-2">
-              {locationItems.map(({ label, icon: Icon, count }) => (
-                <div key={label} className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Icon className="h-3 w-3" />
-                    <span>{label}</span>
-                  </div>
-                  <span className="text-xs font-bold text-foreground">{count}回</span>
+            <div
+              className="w-full rounded-2xl overflow-hidden border-2 border-border shadow-sm"
+              style={{ aspectRatio: "16/9" }}
+            >
+              {video.video_url ? (
+                <video src={video.video_url} controls className="w-full h-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-muted">
+                  <p className="text-sm text-muted-foreground">{"動画を生成中..."}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* よく使ったわざ */}
-          <div className="rounded-2xl border-2 border-border bg-card p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 text-muted-foreground">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10">
-                <Wrench className="h-4 w-4 text-accent" />
-              </div>
-              <span className="text-xs font-bold">{"よく使ったわざ"}</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              {(video.top_skills ?? []).length > 0 ? (
-                (video.top_skills ?? []).map((skill) => (
-                  <span key={skill} className="text-sm font-bold text-foreground">
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <span className="text-sm text-muted-foreground">{"まだデータがありません"}</span>
               )}
             </div>
           </div>
 
-          {/* よく出たタグ */}
-          <div className="rounded-2xl border-2 border-border bg-card p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 text-muted-foreground">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chart-4/10">
-                <Tag className="h-4 w-4 text-chart-4" />
+          {/* 右カラム：サマリーカード */}
+          <div className="w-2/5 flex flex-col gap-3 pt-24 items-center self-start">
+            {/* 登録体験数 */}
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-4/5">
+              <div className="mb-1.5 flex items-center gap-1.5 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                  <BarChart3 className="h-5 w-5 text-tag-light-foreground" />
+                </div>
+                <span className="text-2xl font-bold">{"登録体験数"}</span>
+                <span className="text-4xl font-bold text-tag-light-foreground ml-12">
+                  {video.location_counts?.total ?? 0}
+                </span>
               </div>
-              <span className="text-xs font-bold">{"よく出たタグ"}</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              {(video.top_tags ?? []).length > 0 ? (
-                (video.top_tags ?? []).map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex w-fit rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent"
+              <div className="flex justify-around mt-6">
+                {locationItems.map(({ label, icon: Icon, count }) => (
+                  <div
+                    key={label}
+                    className="flex items-center gap-1 text-2xl text-muted-foreground"
                   >
-                    {tag}
-                  </span>
-                ))
-              ) : (
-                <span className="text-sm text-muted-foreground">{"まだデータがありません"}</span>
-              )}
+                    <Icon className="h-5 w-5" />
+                    <span>{label}</span>
+                    <span className="font-bold text-foreground">{count}回</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* よく使ったわざ */}
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-4/5">
+              <div className="mb-1.5 flex items-center gap-1.5 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                  <Wrench className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-2xl font-bold">{"よく使ったわざ"}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(video.top_skills ?? []).length > 0 ? (
+                  (video.top_skills ?? []).map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2.5 py-1.5 text-2xl font-bold text-primary"
+                    >
+                      {skill}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-xl text-muted-foreground">{"まだデータがありません"}</span>
+                )}
+              </div>
+            </div>
+
+            {/* よく出たタグ */}
+            <div className="rounded-2xl border-2 border-border bg-card p-3 shadow-sm w-4/5">
+              <div className="mb-1.5 flex items-center gap-1.5 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-chart-4/10">
+                  <Tag className="h-5 w-5 text-chart-4" />
+                </div>
+                <span className="text-2xl font-bold">{"よく出たタグ"}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(video.top_tags ?? []).length > 0 ? (
+                  (video.top_tags ?? []).map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex w-fit rounded-full bg-accent/10 px-3 py-1.5 text-2xl font-bold text-accent"
+                    >
+                      {tag}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-xl text-muted-foreground">{"まだデータがありません"}</span>
+                )}
+              </div>
             </div>
           </div>
         </div>
