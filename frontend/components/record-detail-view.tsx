@@ -46,7 +46,6 @@ const skillNameToIcon: Record<string, string> = {
   "えがく・ぬる": "Paintbrush",
 };
 
-
 export function RecordDetailView({ record, activityDate, onBack, onEdit }: RecordDetailViewProps) {
   const [videoUrl, setVideoUrl] = useState<string | null | undefined>(record.short_video_url);
   const [videoStatus, setVideoStatus] = useState(record.short_video_status);
@@ -140,7 +139,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
                   day: "numeric",
                 })}
               </span>
-              <p className="text-5xl font-bold text-foreground leading-tight">{record.activity_name}</p>
+              <p className="text-5xl font-bold text-foreground leading-tight">
+                {record.activity_name}
+              </p>
             </div>
             {videoUrl && videoStatus === "done" ? (
               <div
@@ -158,7 +159,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
                   {videoStatus === "processing" || !videoStatus ? (
                     <div className="flex flex-col items-center gap-3">
                       <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
-                      <span className="text-xs font-semibold text-primary">{"動画を生成中..."}</span>
+                      <span className="text-xs font-semibold text-primary">
+                        {"動画を生成中..."}
+                      </span>
                     </div>
                   ) : (
                     <BookOpen className="h-12 w-12 text-primary/30" aria-hidden />
@@ -174,7 +177,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
             <div className="flex flex-col gap-1 w-4/5">
               <div className="flex items-center gap-2 text-5xl text-foreground">
                 <MapPin className="h-10 w-10 shrink-0 text-orange-500" />
-                <span className={`font-bold ${record.location === "local" ? "text-orange-500" : ""}`}>
+                <span
+                  className={`font-bold ${record.location === "local" ? "text-orange-500" : ""}`}
+                >
                   {{ school: "学校", local: "地域", home: "家庭" }[record.location]}
                 </span>
                 {record.location === "local" && record.location_detail && (
@@ -182,10 +187,13 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
                     className="font-bold text-foreground leading-tight ml-6"
                     style={{
                       fontSize:
-                        record.location_detail.length <= 10 ? "3rem" :
-                        record.location_detail.length <= 16 ? "2.25rem" :
-                        record.location_detail.length <= 22 ? "1.75rem" :
-                        "1.25rem",
+                        record.location_detail.length <= 10
+                          ? "3rem"
+                          : record.location_detail.length <= 16
+                            ? "2.25rem"
+                            : record.location_detail.length <= 22
+                              ? "1.75rem"
+                              : "1.25rem",
                     }}
                   >
                     {record.location_detail}
@@ -251,7 +259,9 @@ export function RecordDetailView({ record, activityDate, onBack, onEdit }: Recor
                 </div>
                 <span className="text-2xl font-bold text-muted-foreground">{"感想"}</span>
               </div>
-              <p className="text-2xl leading-relaxed text-card-foreground/80">{record.reflection}</p>
+              <p className="text-2xl leading-relaxed text-card-foreground/80">
+                {record.reflection}
+              </p>
             </div>
           </div>
         )}

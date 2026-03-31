@@ -67,7 +67,13 @@ const slotLabels: Record<UploadSlot, string> = {
   after: "完成した写真（必ず）",
 };
 
-const bgmOptions: BgmOption[] = ["なし", "元気・わくわく", "集中・もくもく", "伝統的・日本", "達成感・できた！"];
+const bgmOptions: BgmOption[] = [
+  "なし",
+  "元気・わくわく",
+  "集中・もくもく",
+  "伝統的・日本",
+  "達成感・できた！",
+];
 
 export function RecordView({ onBack, onSave }: RecordViewProps) {
   const [title, setTitle] = useState("");
@@ -487,7 +493,9 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
           {/* わざ選択 */}
           <div>
             <label className="mb-1 block text-xl font-bold text-foreground">{"今回のわざ"}</label>
-            <p className="mb-2 text-base text-muted-foreground">{"使った「わざ」を1つ以上選ぼう"}</p>
+            <p className="mb-2 text-base text-muted-foreground">
+              {"使った「わざ」を1つ以上選ぼう"}
+            </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {skillItems.map((skill) => {
                 const Icon = skillIcons[skill.icon];

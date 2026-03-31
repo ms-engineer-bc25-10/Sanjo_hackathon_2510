@@ -82,7 +82,10 @@ export function StoryVideoDetail({ video, onBack }: StoryVideoDetailProps) {
               </div>
               <div className="flex justify-around mt-6">
                 {locationItems.map(({ label, icon: Icon, count }) => (
-                  <div key={label} className="flex items-center gap-1 text-2xl text-muted-foreground">
+                  <div
+                    key={label}
+                    className="flex items-center gap-1 text-2xl text-muted-foreground"
+                  >
                     <Icon className="h-5 w-5" />
                     <span>{label}</span>
                     <span className="font-bold text-foreground">{count}回</span>
