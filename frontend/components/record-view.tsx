@@ -53,7 +53,7 @@ const skillIcons: Record<string, React.ElementType> = {
 
 type UploadSlot = "before" | "process" | "after";
 type ActivityLocation = "学校" | "地域" | "家庭" | null;
-type BgmOption = "なし" | "活気ある" | "集中" | "伝統的" | "達成感";
+type BgmOption = "なし" | "元気・わくわく" | "集中・もくもく" | "伝統的・日本" | "達成感・できた！";
 
 const locationEmojis: Record<string, string> = {
   学校: "🏫",
@@ -67,7 +67,7 @@ const slotLabels: Record<UploadSlot, string> = {
   after: "完成した写真（必ず）",
 };
 
-const bgmOptions: BgmOption[] = ["なし", "活気ある", "集中", "伝統的", "達成感"];
+const bgmOptions: BgmOption[] = ["なし", "元気・わくわく", "集中・もくもく", "伝統的・日本", "達成感・できた！"];
 
 export function RecordView({ onBack, onSave }: RecordViewProps) {
   const [title, setTitle] = useState("");
@@ -133,7 +133,7 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
   const handleAdvice = async () => {
     if (selectedSkills.length === 0) {
-      setAiFeedback("わざを1つ以上選んでからアドバイスをもらおう！");
+      setAiFeedback("わざを1つ以上選んでからアドバイスをもらおう!");
       return;
     }
     setIsLoadingFeedback(true);
@@ -167,10 +167,10 @@ export function RecordView({ onBack, onSave }: RecordViewProps) {
 
   const bgmMap: Record<string, string> = {
     なし: "none",
-    活気ある: "bgm1",
-    集中: "bgm2",
-    伝統的: "bgm3",
-    達成感: "bgm4",
+    "元気・わくわく": "bgm1",
+    "集中・もくもく": "bgm2",
+    "伝統的・日本": "bgm3",
+    "達成感・できた！": "bgm4",
   };
 
   const handleSave = async () => {
