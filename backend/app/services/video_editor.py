@@ -196,17 +196,16 @@ def _to_clip(
                 "anullsrc=channel_layout=stereo:sample_rate=44100",
             ]
         if max_duration is not None:
-            # 10秒超はカット、10秒未満は最終フレームを静止したまま
-            # max_duration 秒まで補填
-            vf = (
-                f"{SCALE_FILTER},"
-                f"tpad=stop_mode=clone:stop=-1:stop_duration={max_duration}"
-            )
-            args += ["-t", str(max_duration), "-vf", vf]
-            if has_audio:
-                args += ["-af", f"apad=whole_dur={max_duration}"]
+            if src_dur >= max_duration:
+                # max_duration より長い → カット
+                args += ["-t", str(max_duration), "-vf", SCALE_FILTER]
+                if not has_audio:
+                    args += ["-map", "0:v", "-map", "1:a"]
             else:
-                args += ["-map", "0:v", "-map", "1:a"]
+                # max_duration より短い → そのまま終わらせる（after へ繋ぐ）
+                args += ["-vf", SCALE_FILTER]
+                if not has_audio:
+                    args += ["-map", "0:v", "-map", "1:a", "-shortest"]
         else:
             args += ["-vf", SCALE_FILTER]
             if not has_audio:
