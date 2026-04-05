@@ -1,38 +1,152 @@
-# DB設計書
+# DB設計書 v2.0
 
-## テーブル定義
+---
 
-| テーブル名   | カラム        | 型                                   | 説明                              |
-| ------------ | ------------- | ------------------------------------ | --------------------------------- |
-| users        | user_id       | UUID（PK）                           | ユーザーの一意識別子              |
-| users        | display_name  | VARCHAR(50)                          | 表示名（ニックネーム可）          |
-| users        | school_grade  | INT                                  | 学年                              |
-| users        | class_name    | VARCHAR(10)                          | 組                                |
-| users        | created_at    | TIMESTAMP                            | アカウント作成日時                |
-| entries      | entry_id      | UUID（PK）                           | 体験記録の一意識別子              |
-| entries      | user_id       | UUID（FK→users）                     | 記録者                            |
-| entries      | activity_date | DATE                                 | 体験日                            |
-| entries      | location      | ENUM(school,local,home)              | 場所（学校/地域/家庭）            |
-| entries      | activity_name | VARCHAR(15)                          | 活動名                            |
-| entries      | reflection    | VARCHAR(100)                         | 感想（100文字以内）               |
-| entries      | ai_telop      | VARCHAR(30)                          | Geminiが生成したテロップ文        |
-| entries      | created_at    | TIMESTAMP                            | 登録日時                          |
-| media        | media_id      | UUID（PK）                           | メディアファイルの識別子          |
-| media        | entry_id      | UUID（FK→entries）                   | 紐付く体験記録                    |
-| media        | gcs_path      | TEXT                                 | GCS上のオブジェクトパス           |
-| media        | thumbnail_url | TEXT                                 | サムネイル画像のGCS URL           |
-| tags         | tag_id        | UUID（PK）                           | タグの識別子                      |
-| tags         | entry_id      | UUID（FK→entries）                   | 紐付く体験記録                    |
-| tags         | tag_type      | ENUM(skill,nature)                   | タグ種別（分野タグ/性質タグ）     |
-| tags         | tag_value     | VARCHAR(50)                          | タグ値（例：#工夫した）           |
-| short_videos | video_id      | UUID（PK）                           | ショート動画の識別子              |
-| short_videos | entry_id      | UUID（FK→entries）                   | 紐付く体験記録                    |
-| short_videos | gcs_path      | TEXT                                 | ショート動画のGCSパス             |
-| short_videos | status        | ENUM(pending,processing,done,failed) | 動画生成ステータス                |
-| short_videos | created_at    | TIMESTAMP                            | 生成依頼日時                      |
-| long_videos  | video_id      | UUID（PK）                           | ものがたり動画の識別子            |
-| long_videos  | user_id       | UUID（FK→users）                     | 対象ユーザー                      |
-| long_videos  | period_label  | VARCHAR(20)                          | 対象期間ラベル（例：2025年1学期） |
-| long_videos  | gcs_path      | TEXT                                 | 生成動画のGCSパス                 |
-| long_videos  | status        | ENUM(pending,processing,done,failed) | 動画生成ステータス                |
-| long_videos  | created_at    | TIMESTAMP                            | 生成依頼日時                      |
+## users（ユーザー）
+
+| カラム       | 型          | 説明                 |
+| ------------ | ----------- | -------------------- |
+| user_id      | UUID（PK）  | ユーザーの一意識別子 |
+| display_name | VARCHAR(50) | 表示名               |
+| school_grade | INT         | 学年                 |
+| class_name   | VARCHAR(10) | 組                   |
+| created_at   | TIMESTAMP   | アカウント作成日時   |
+
+---
+
+## records（体験記録）
+
+| カラム          | 型                             | 説明                                              |
+| --------------- | ------------------------------ | ------------------------------------------------- |
+| record_id       | UUID（PK）                     | 体験記録の一意識別子                              |
+| user_id         | UUID（FK→users）               | 記録者                                            |
+| fiscal_year     | INT                            | 対象年度（例：2025 = 2025年4月〜2026年3月）       |
+| activity_date   | DATE                           | 体験日                                            |
+| location        | ENUM(school,local,home)        | 場所（学校 / 地域 / 家庭）                        |
+| location_detail | VARCHAR(30)                    | 地域の詳細（企業・施設・イベント）3/24追加        |
+| activity_name   | VARCHAR(15)                    | 活動名                                            |
+| reflection      | VARCHAR(200) / NULL            | 感想                                              |
+| bgm_type        | ENUM(none,bgm1,bgm2,bgm3,bgm4) | 選択されたBGM（なし / 元気 / 集中 / 伝統 / 達成） |
+| created_at      | TIMESTAMP                      | 登録日時                                          |
+| updated_at      | TIMESTAMP                      | 更新日時                                          |
+
+---
+
+## skills（つかった技）
+
+| カラム        | 型          | 説明             |
+| ------------- | ----------- | ---------------- |
+| skill_id      | INT（PK）   | 技ID             |
+| skill_name    | VARCHAR(20) | 技名（例：切る） |
+| display_order | INT         | UI表示順         |
+
+---
+
+## record_skills（体験 × 技）
+
+| カラム    | 型                     | 説明   |
+| --------- | ---------------------- | ------ |
+| record_id | UUID（PK, FK→records） | 体験ID |
+| skill_id  | INT（PK, FK→skills）   | 技ID   |
+
+> 1つの体験で複数の技を登録でき、データ上の重複を防ぐ
+
+---
+
+## tags（振り返りタグ）
+
+| カラム        | 型          | 説明                    |
+| ------------- | ----------- | ----------------------- |
+| tag_id        | INT（PK）   | タグID                  |
+| tag_name      | VARCHAR(20) | タグ名（例：#工夫した） |
+| display_order | INT         | UI表示順                |
+
+---
+
+## record_tags（体験 × タグ）
+
+| カラム    | 型                     | 説明   |
+| --------- | ---------------------- | ------ |
+| record_id | UUID（PK, FK→records） | 体験ID |
+| tag_id    | INT（PK, FK→tags）     | タグID |
+
+> 1つの体験で複数タグを登録でき、データ上の重複を防ぐ
+
+---
+
+## media（アップロード素材）
+
+| カラム        | 型                         | 説明          |
+| ------------- | -------------------------- | ------------- |
+| media_id      | UUID（PK）                 | メディアID    |
+| record_id     | UUID（FK→records）         | 体験ID        |
+| media_type    | ENUM(before,process,after) | 素材種類      |
+| gcs_path      | TEXT                       | GCS保存パス   |
+| thumbnail_url | TEXT / NULL                | サムネイルURL |
+| created_at    | TIMESTAMP                  | 作成日時      |
+
+---
+
+## short_videos（体験ショート動画）
+
+| カラム         | 型                                   | 説明           |
+| -------------- | ------------------------------------ | -------------- |
+| short_video_id | UUID（PK）                           | ショート動画ID |
+| record_id      | UUID（FK→records, UNIQUE）           | 体験ID         |
+| gcs_path       | TEXT / NULL                          | 動画保存パス   |
+| status         | ENUM(pending,processing,done,failed) | 生成状態       |
+| error_message  | TEXT / NULL                          | エラー内容     |
+| created_at     | TIMESTAMP                            | 作成日時       |
+| updated_at     | TIMESTAMP                            | 更新日時       |
+
+---
+
+## long_videos（ものがたり動画）
+
+| カラム        | 型                                   | 説明             |
+| ------------- | ------------------------------------ | ---------------- |
+| long_video_id | UUID（PK）                           | ものがたり動画ID |
+| user_id       | UUID（FK→users）                     | ユーザー         |
+| fiscal_year   | INT                                  | 対象年度         |
+| gcs_path      | TEXT / NULL                          | 動画保存パス     |
+| status        | ENUM(pending,processing,done,failed) | 生成状態         |
+| error_message | TEXT / NULL                          | エラー内容       |
+| created_at    | TIMESTAMP                            | 作成日時         |
+| updated_at    | TIMESTAMP                            | 更新日時         |
+
+---
+
+## このDBでできること
+
+### 体験記録
+
+```
+records
+```
+
+### 素材アップロード
+
+```
+media（before / process / after）
+```
+
+### ショート（体験）動画生成
+
+```
+media
+  ↓
+ffmpeg
+  ↓
+short_videos
+```
+
+### ものがたり（年度）動画生成
+
+```
+short_videos
+WHERE fiscal_year
+  ↓
+concat
+  ↓
+long_videos
+```
