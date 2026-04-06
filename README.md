@@ -2,7 +2,7 @@
 
 > 新潟県三条市の子どもたちが、ものづくり体験を動画で記録・振り返り・成長を実感できる Chromebook 向け Web アプリ。
 
-![アプリトップページ](docs/assets/app_top.png)
+<p align="center"><img src="docs/assets/app_top.png" alt="アプリトップページ" width="50%"></p>
 
 ## アプリ概要
 
