@@ -1,34 +1,127 @@
-# DB設計書 v2.0
+# DB設計書 v2.1
+
+---
+
+## ER図
+
+```mermaid
+erDiagram
+  users ||--o{ records : "owns"
+  users ||--o{ long_videos : "uploads"
+  records ||--o{ media : "contains"
+  records ||--o{ short_videos : "generates"
+  records ||--o{ record_tags : "has"
+  tags ||--o{ record_tags : "categorizes"
+  records ||--o{ record_skills : "demonstrates"
+  skills ||--o{ record_skills : "classifies"
+
+  users {
+    UUID user_id PK
+    VARCHAR display_name
+    INT school_grade
+    VARCHAR class_name
+    INT entrance_year
+    TIMESTAMP created_at
+  }
+
+  records {
+    UUID record_id PK
+    UUID user_id FK
+    INT fiscal_year
+    DATE activity_date
+    ENUM location
+    VARCHAR location_detail
+    VARCHAR activity_name
+    VARCHAR reflection
+    ENUM bgm_type
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  tags {
+    INT tag_id PK
+    VARCHAR tag_name
+    INT display_order
+  }
+
+  record_tags {
+    UUID record_id PK,FK
+    INT tag_id PK,FK
+  }
+
+  skills {
+    INT skill_id PK
+    VARCHAR skill_name
+    INT display_order
+  }
+
+  record_skills {
+    UUID record_id PK,FK
+    INT skill_id PK,FK
+  }
+
+  media {
+    UUID media_id PK
+    UUID record_id FK
+    ENUM media_type
+    TEXT gcs_path
+    TEXT thumbnail_url
+    TIMESTAMP created_at
+  }
+
+  short_videos {
+    UUID short_video_id PK
+    UUID record_id FK
+    TEXT gcs_path
+    ENUM status
+    TEXT error_message
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  long_videos {
+    UUID long_video_id PK
+    UUID user_id FK
+    INT fiscal_year
+    TEXT gcs_path
+    TEXT thumbnail_url
+    ENUM status
+    TEXT error_message
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+```
 
 ---
 
 ## users（ユーザー）
 
-| カラム       | 型          | 説明                 |
-| ------------ | ----------- | -------------------- |
-| user_id      | UUID（PK）  | ユーザーの一意識別子 |
-| display_name | VARCHAR(50) | 表示名               |
-| school_grade | INT         | 学年                 |
-| class_name   | VARCHAR(10) | 組                   |
-| created_at   | TIMESTAMP   | アカウント作成日時   |
+| カラム        | 型          | 説明                 |
+| ------------- | ----------- | -------------------- |
+| user_id       | UUID（PK）  | ユーザーの一意識別子 |
+| display_name  | VARCHAR(50) | 表示名               |
+| school_grade  | INT         | 学年                 |
+| class_name    | VARCHAR(10) | 組                   |
+| entrance_year | INT         | 入学年度             |
+| created_at    | TIMESTAMP   | アカウント作成日時   |
 
 ---
 
 ## records（体験記録）
 
-| カラム          | 型                             | 説明                                              |
-| --------------- | ------------------------------ | ------------------------------------------------- |
-| record_id       | UUID（PK）                     | 体験記録の一意識別子                              |
-| user_id         | UUID（FK→users）               | 記録者                                            |
-| fiscal_year     | INT                            | 対象年度（例：2025 = 2025年4月〜2026年3月）       |
-| activity_date   | DATE                           | 体験日                                            |
-| location        | ENUM(school,local,home)        | 場所（学校 / 地域 / 家庭）                        |
-| location_detail | VARCHAR(30)                    | 地域の詳細（企業・施設・イベント）3/24追加        |
-| activity_name   | VARCHAR(15)                    | 活動名                                            |
-| reflection      | VARCHAR(200) / NULL            | 感想                                              |
-| bgm_type        | ENUM(none,bgm1,bgm2,bgm3,bgm4) | 選択されたBGM（なし / 元気 / 集中 / 伝統 / 達成） |
-| created_at      | TIMESTAMP                      | 登録日時                                          |
-| updated_at      | TIMESTAMP                      | 更新日時                                          |
+| カラム          | 型                             | 説明                                        |
+| --------------- | ------------------------------ | ------------------------------------------- |
+| record_id       | UUID（PK）                     | 体験記録の一意識別子                        |
+| user_id         | UUID（FK→users）               | 記録者                                      |
+| fiscal_year     | INT                            | 対象年度（例：2025 = 2025年4月〜2026年3月） |
+| activity_date   | DATE                           | 体験日                                      |
+| location        | ENUM(school,local,home)        | 場所（学校 / 地域 / 家庭）                  |
+| location_detail | VARCHAR(30)                    | 地域の詳細（企業・施設・イベント）3/24追加  |
+| activity_name   | VARCHAR(15)                    | 活動名                                      |
+| reflection      | VARCHAR(200) / NULL            | 感想                                        |
+| bgm_type        | ENUM(none,bgm1,bgm2,bgm3,bgm4) | 選択されたBGM（なし/元気/集中/伝統/達成）   |
+| created_at      | TIMESTAMP                      | 登録日時                                    |
+| updated_at      | TIMESTAMP                      | 更新日時                                    |
 
 ---
 
@@ -109,6 +202,7 @@
 | user_id       | UUID（FK→users）                     | ユーザー         |
 | fiscal_year   | INT                                  | 対象年度         |
 | gcs_path      | TEXT / NULL                          | 動画保存パス     |
+| thumbnail_url | TEXT / NULL                          | サムネイルURL    |
 | status        | ENUM(pending,processing,done,failed) | 生成状態         |
 | error_message | TEXT / NULL                          | エラー内容       |
 | created_at    | TIMESTAMP                            | 作成日時         |
