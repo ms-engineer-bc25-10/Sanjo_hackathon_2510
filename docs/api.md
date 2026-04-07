@@ -1,5 +1,8 @@
 # API設計書
 
+**バージョン：** v2.0
+**作成日：** 2026/04/07
+
 ## システム概要
 
 Chromebookで撮影したものづくり体験の写真・動画を記録し、AIアドバイスを受けながらショート動画とものがたり動画を自動生成するシステム。
@@ -30,23 +33,26 @@ AIアドバイス取得
 
 ## API一覧
 
-| Method | エンドポイント                              | 説明               |
-| ------ | ------------------------------------------- | ------------------ |
-| GET    | `/health`                                   | サーバー確認       |
-| POST   | `/users`                                    | ユーザー登録       |
-| GET    | `/users/{user_id}`                          | ユーザー取得       |
-| POST   | `/records/advice`                           | AIアドバイス       |
-| POST   | `/records`                                  | 記録作成           |
-| PUT    | `/records/{record_id}`                      | 記録更新           |
-| GET    | `/records`                                  | 記録一覧           |
-| GET    | `/records/{record_id}`                      | 記録詳細           |
-| POST   | `/records/{record_id}/media`                | 素材登録           |
-| GET    | `/records/{record_id}/media`                | 素材取得           |
-| POST   | `/records/{record_id}/short-video/generate` | ショート動画生成   |
-| GET    | `/records/{record_id}/short-video`          | ショート動画取得   |
-| POST   | `/users/{user_id}/long-videos/generate`     | ものがたり動画作成 |
-| GET    | `/users/{user_id}/long-videos`              | ものがたり動画取得 |
-| DELETE | `/records/{record_id}`                      | 記録削除（MVP外）  |
+| Method | エンドポイント                              | 説明                |
+| ------ | ------------------------------------------- | ------------------- |
+| GET    | `/health`                                   | サーバー確認        |
+| GET    | `/supabase/health`                          | supabase疎通確認 　 |
+| GET    | `/gcs/health`                               | gcs疎通確認         |
+| POST   | `/users`                                    | ユーザー登録        |
+| GET    | `/users/{user_id}`                          | ユーザー取得        |
+| POST   | `/records/advice`                           | AIアドバイス        |
+| POST   | `/records`                                  | 記録作成            |
+| PUT    | `/records/{record_id}`                      | 記録更新            |
+| GET    | `/records`                                  | 記録一覧            |
+| GET    | `/records/{record_id}`                      | 記録詳細            |
+| POST   | `/records/{record_id}/media`                | 素材登録            |
+| GET    | `/records/{record_id}/media`                | 素材取得            |
+| POST   | `/records/{record_id}/short-video/generate` | ショート動画生成    |
+| GET    | `/records/{record_id}/short-video`          | ショート動画取得    |
+| GET    | `/users/{user_id}/long-videos/list`         | ものがたり動画一覧  |
+| POST   | `/users/{user_id}/long-videos/generate`     | ものがたり動画作成  |
+| GET    | `/users/{user_id}/long-videos`              | ものがたり動画取得  |
+| DELETE | `/records/{record_id}`                      | 記録削除（MVP外）   |
 
 ---
 
@@ -55,10 +61,36 @@ AIアドバイス取得
 | Method | エンドポイント     | 説明             |
 | ------ | ------------------ | ---------------- |
 | GET    | `/health`          | サーバー動作確認 |
+| GET    | `/supabase/health` | supabase疎通確認 |
+| GET    | `/gcs/health`      | gcs疎通確認      |
 | POST   | `/users`           | ユーザー登録     |
 | GET    | `/users/{user_id}` | ユーザー情報取得 |
 
 ### GET `/health`
+
+**response**
+
+```json
+{
+  "status": "ok"
+}
+```
+
+---
+
+### GET `/supabase/health`
+
+**response**
+
+```json
+{
+  "status": "ok"
+}
+```
+
+---
+
+### GET `/gcs/health`
 
 **response**
 
@@ -353,8 +385,26 @@ file: before.jpg
 
 | Method | エンドポイント                                  | 説明                   |
 | ------ | ----------------------------------------------- | ---------------------- |
+| GET    | `/users/{user_id}/long-videos/list`             | ものがたり一覧取得     |
 | POST   | `/users/{user_id}/long-videos/generate`         | ものがたり動画生成開始 |
 | GET    | `/users/{user_id}/long-videos?fiscal_year=2025` | 年度動画とデータ取得   |
+
+### GET `/users/{user_id}/long-videos/list`
+
+そのユーザーのものがたり動画一覧取得
+
+**response**
+
+```json
+{
+  "fiscal_year": 2025,
+  "thumbnail_url": "url",
+  "status": "done",
+  "total_experiences": 5
+}
+```
+
+---
 
 ### POST `/users/{user_id}/long-videos/generate`
 
