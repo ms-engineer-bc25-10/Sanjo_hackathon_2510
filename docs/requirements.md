@@ -1,7 +1,7 @@
 # 三条ものづくりノート 要件定義書
 
-**バージョン：** v3.0  
-**作成日：** 2026/02/28  
+**バージョン：** v3.1
+**作成日：** 2026/04/07  
 **作成者：** team2510
 
 > 変更箇所（セクション1〜12）は **🔴【変更】** で明示  
@@ -313,6 +313,7 @@ AI解析不要・AIコメントは保存しないため。
 | users         | display_name   | VARCHAR(50)                          | 表示名                                            |
 | users         | school_grade   | INT                                  | 学年                                              |
 | users         | class_name     | VARCHAR(10)                          | 組                                                |
+| users         | entrance_year  | INT                                  | 入学年度                                          |
 | users         | created_at     | TIMESTAMP                            | アカウント作成日時                                |
 | records       | record_id      | UUID（PK）                           | 体験記録の一意識別子                              |
 | records       | user_id        | UUID（FK→users）                     | 記録者                                            |
@@ -355,6 +356,7 @@ AI解析不要・AIコメントは保存しないため。
 | long_videos   | error_message  | TEXT / NULL                          | エラー内容                                        |
 | long_videos   | created_at     | TIMESTAMP                            | 作成日時                                          |
 | long_videos   | updated_at     | TIMESTAMP                            | 更新日時                                          |
+| long_videos   | thumbnail_url  | TEXT / NULL                          | サムネイルURL                                     |
 
 ### 9.2 マスターデータ
 
